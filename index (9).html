@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KM_Doctrine_IG1 — Semantic Intelligence Gap &amp; ECOA Engine</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            tac: {
+              bg: '#0b0f13',
+              panel: '#121820',
+              card: '#171f29',
+              border: '#263241',
+              olive: '#2d3b2e',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+              crimson: '#ef4444',
+              cyan: '#06b6d4',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle tactical grid background & custom scrollbars */
+    body {
+      background-color: #0b0f13;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.04), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.04), transparent 35%),
+        linear-gradient(to right, rgba(38, 50, 65, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(38, 50, 65, 0.16) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f13;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263241;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4d63;
+    }
+
+    .step-transition {
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-200 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Non-blocking Toast / Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl border border-emerald-500/40 bg-slate-900/95 px-4 py-3 text-sm text-emerald-200 shadow-2xl backdrop-blur transition-all">
+    <div class="flex items-center gap-3">
+      <span id="toastIcon" class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-xs font-bold">OK</span>
+      <p id="toastMessage" class="font-medium"></p>
+    </div>
+  </div>
+
+  <!-- Top Tactical Command Header -->
+  <header class="sticky top-0 z-40 border-b border-tac-border bg-tac-bg/95 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <!-- Tactical Crosshair / Radar Emblem -->
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-400 shadow-inner">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="4" />
+              <line x1="12" y1="1" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="1" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="23" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">KM_Doctrine_IG1</h1>
+              <span class="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                SEMANTIC INT-GAP &amp; ECOA ENGINE
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">Compositional Semantic Gap Synthesis, PIR Prioritization, ISR Tasking &amp; ECOA Wargaming</p>
+          </div>
+        </div>
+
+        <!-- Global Action Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="toggleLlmConfigPanel()" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition">
+            <svg class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span id="engineModeLabel">Semantic JS / LLM</span>
+          </button>
+          <button type="button" onclick="exportTacticalBrief()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-tac-card px-3 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-500/50 hover:text-emerald-300 transition">
+            <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+            </svg>
+            Copy Brief
+          </button>
+          <button type="button" onclick="downloadMarkdownReport()" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition">
+            <svg class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="18" x2="12" y2="12" />
+              <line x1="9" y1="15" x2="15" y2="15" />
+            </svg>
+            Export .MD
+          </button>
+          <button type="button" onclick="downloadTacticalBrief()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-tac-card px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-cyan-300 transition">
+            <svg class="h-4 w-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download .TXT
+          </button>
+          <button type="button" onclick="resetEngine()" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+            </svg>
+            Reset / New Query
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible LLM / Ollama Endpoint & System Doctrine Panel -->
+      <div id="llmConfigPanel" class="hidden mt-3 rounded-xl border border-tac-border bg-tac-panel p-4 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-400">KM_Doctrine_IG1 // OPTIONAL LIVE LLM + COMPOSITIONAL SEMANTIC ENGINE</span>
+            <p class="text-xs text-slate-400">Uses compositional semantic synthesis from your exact words by default (zero static 12-gap fallback lists) and can optionally query a local Ollama or compatible endpoint using embedded KM_Doctrine_IG1 system instructions.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
+            <input id="useLlmToggle" type="checkbox" class="rounded border-slate-600 bg-tac-bg text-amber-500 focus:ring-amber-500" onchange="updateEngineModeBadge()" />
+            <span>Enable Live LLM Call</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="llmEndpointInput" class="block font-mono text-[10px] uppercase text-slate-400 mb-1">Endpoint URL (Ollama / Compatible)</label>
+            <input id="llmEndpointInput" type="text" value="http://localhost:11434/v1/chat/completions" class="w-full rounded-lg border border-slate-700 bg-tac-bg px-3 py-2 font-mono text-xs text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="llmModelInput" class="block font-mono text-[10px] uppercase text-slate-400 mb-1">Model Name</label>
+            <input id="llmModelInput" type="text" value="llama3.1" class="w-full rounded-lg border border-slate-700 bg-tac-bg px-3 py-2 font-mono text-xs text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="llmApiKeyInput" class="block font-mono text-[10px] uppercase text-slate-400 mb-1">API Key (Optional for Local Ollama)</label>
+            <input id="llmApiKeyInput" type="password" placeholder="ollama / sk-..." class="w-full rounded-lg border border-slate-700 bg-tac-bg px-3 py-2 font-mono text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Stage Tactical Workflow Progress Bar -->
+      <nav aria-label="Workflow Steps" class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button type="button" id="navStep1" onclick="jumpToStep(1)" class="step-pill flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition">
+          <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-xs font-bold">1</span>
+          <div class="min-w-0">
+            <div class="truncate text-xs font-semibold">Spot Query</div>
+            <div class="truncate text-[10px] opacity-75">Semantic Tokens</div>
+          </div>
+        </button>
+
+        <button type="button" id="navStep2" onclick="jumpToStep(2)" class="step-pill flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition">
+          <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-xs font-bold">2</span>
+          <div class="min-w-0">
+            <div class="truncate text-xs font-semibold">Gap Triage</div>
+            <div class="truncate text-[10px] opacity-75">Ground Truth Input</div>
+          </div>
+        </button>
+
+        <button type="button" id="navStep3" onclick="jumpToStep(3)" class="step-pill flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition">
+          <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-xs font-bold">3</span>
+          <div class="min-w-0">
+            <div class="truncate text-xs font-semibold">Top-8 PIRs</div>
+            <div class="truncate text-[10px] opacity-75">Filter &amp; Rank</div>
+          </div>
+        </button>
+
+        <button type="button" id="navStep4" onclick="jumpToStep(4)" class="step-pill flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition">
+          <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-xs font-bold">4</span>
+          <div class="min-w-0">
+            <div class="truncate text-xs font-semibold">ISR Tasking</div>
+            <div class="truncate text-[10px] opacity-75">Assets &amp; Sources</div>
+          </div>
+        </button>
+
+        <button type="button" id="navStep5" onclick="jumpToStep(5)" class="step-pill col-span-2 sm:col-span-1 flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition">
+          <span class="step-num flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-xs font-bold">5</span>
+          <div class="min-w-0">
+            <div class="truncate text-xs font-semibold">ECOA Wargame</div>
+            <div class="truncate text-[10px] opacity-75">MLCOA / MDCOA</div>
+          </div>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Persistent Active Query Banner (Visible on Steps 2-5) -->
+    <div id="activeQueryStrip" class="hidden mb-6 rounded-xl border border-tac-border bg-tac-panel/90 p-3.5 shadow-lg">
+      <div class="flex flex-col gap-2.5">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex items-start gap-2.5">
+            <span class="mt-0.5 rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-400 border border-amber-500/30">ACTIVE QUERY</span>
+            <p id="activeQueryText" class="text-xs sm:text-sm font-medium text-slate-200 leading-relaxed"></p>
+          </div>
+          <div id="extractedTagsContainer" class="flex flex-wrap gap-1.5 shrink-0"></div>
+        </div>
+        <!-- Live Semantic Token Highlight Strip inside Active Banner -->
+        <div id="bannerTokenHighlight" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/80"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 1: INITIAL QUERY / SPOT REPORT INPUT & LIVE TOKEN HIGHLIGHT      -->
+    <!-- ===================================================================== -->
+    <section id="step1Section" class="step-transition">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Input Column -->
+        <div class="lg:col-span-8 rounded-2xl border border-tac-border bg-tac-panel p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-400">STAGE 01 // COMPOSITIONAL SEMANTIC TRIGGER</span>
+            <span class="font-mono text-xs text-slate-400">ZERO FIXED-12 FALLBACK</span>
+          </div>
+
+          <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">Enter Any Observation, Casualty/IED/Ambush Report, or Single Phrase</h2>
+          <p class="text-sm text-slate-400 mb-4 leading-relaxed">
+            Every gap is composed dynamically from your exact words, counts, actions, casualty/ambush/IED states, tactical maneuvers, and domain/terrain context. No two distinct sentences share a canned 12-question list.
+          </p>
+
+          <!-- Preset Example Triggers Across Domains, Terrains & Tactical States -->
+          <div class="mb-4">
+            <span class="block font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">Quick-Load Domain, Casualty, Ambush &amp; IED Presets:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <button type="button" onclick="loadAndRunPreset('dead_soldiers')" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition text-left">
+                Casualty State: "Four dead soldiers found near ridge trail..."
+              </button>
+              <button type="button" onclick="loadAndRunPreset('ied_ambush')" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition text-left">
+                Ambush &amp; IED: "Command-wire IED and L-shaped ambush suspected at culvert..."
+              </button>
+              <button type="button" onclick="loadAndRunPreset('maritime_motorboats')" class="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition text-left">
+                Maritime: "Three motorboats observed in sea heading toward littoral coast..."
+              </button>
+              <button type="button" onclick="loadAndRunPreset('drone_uav')" class="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 text-xs font-semibold text-purple-300 hover:bg-purple-500/20 transition text-left">
+                UAV / Drone: "Two low-flying UAV drones loitering over depot at dusk..."
+              </button>
+              <button type="button" onclick="loadAndRunPreset('mountain_flank')" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition text-left">
+                Mountain Maneuver: "Company flanking maneuver on mountainous terrain pass..."
+              </button>
+              <button type="button" onclick="loadAndRunPreset('riverine_village_urban')" class="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/20 transition text-left">
+                Riverine / Plain / Village / Hilly / Urban: "Skiffs crossing riverine channel into plain and village terrain..."
+              </button>
+            </div>
+          </div>
+
+          <!-- Query Textarea -->
+          <div class="mb-3">
+            <label for="queryInput" class="sr-only">Intelligence Query or Spot Report</label>
+            <textarea
+              id="queryInput"
+              rows="4"
+              oninput="renderLiveTokenPreview()"
+              placeholder="Example: Four dead soldiers found near ridge trail..."
+              class="w-full rounded-xl border border-slate-700 bg-tac-bg p-4 font-mono text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition"
+            >Four dead soldiers found</textarea>
+          </div>
+
+          <!-- Real-Time Query Token Highlight Box (Step 1) -->
+          <div class="mb-4 rounded-xl border border-slate-800 bg-tac-bg/90 p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-400">QUERY TOKEN HIGHLIGHT &amp; SEMANTIC EXTRACTION</span>
+              <span id="tokenCountBadge" class="font-mono text-[10px] text-slate-400">0 tokens mapped</span>
+            </div>
+            <div id="liveTokenHighlightContainer" class="flex flex-wrap gap-1.5 min-h-[28px]"></div>
+          </div>
+
+          <!-- Inline Validation Warning -->
+          <div id="step1Warning" class="hidden mb-4 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300">
+            Please enter an observation, keyword, or SALUTE report before generating intelligence gaps.
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="text-xs text-slate-400">
+              Composes <span class="text-slate-200 font-semibold">25 Locked Missing Intelligence Gaps (Sections A–E)</span> mapped across <span class="text-amber-300 font-semibold">5D</span>, <span class="text-rose-300 font-semibold">Reverse 5D</span> &amp; <span class="text-cyan-300 font-semibold">BOS</span> without echoing raw query text.
+            </div>
+            <button
+              type="button"
+              onclick="generateIntelligenceGaps()"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400 active:scale-[0.99] transition shrink-0"
+            >
+              <span>Generate 25 Missing Intelligence Gaps</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Doctrinal Briefing Card -->
+        <div class="lg:col-span-4 rounded-2xl border border-tac-border bg-tac-panel p-5 sm:p-6 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-emerald-300 mb-3">
+              SEMANTIC ARCHITECTURE
+            </div>
+            <h3 class="text-base font-bold text-white mb-3">How KM_Doctrine_IG1 Avoids Fixed-12 Templates</h3>
+            <ul class="space-y-3 text-xs text-slate-300 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 font-mono text-[11px] font-bold text-amber-400">01</span>
+                <span><strong class="text-white">Exact Word &amp; Phrase Binding:</strong> Extracts counts, actors, verbs, casualty/IED/ambush states, tactics/maneuvers, gear, and terrain directly from your sentence.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 font-mono text-[11px] font-bold text-amber-400">02</span>
+                <span><strong class="text-white">Casualty, Ambush &amp; IED Rules:</strong> Triggers blast/ballistic/medevac/booby-trap checks on casualties, kill-zone/cut-off/trigger checks on ambushes, and EOD/ECM/daisy-chain checks on IEDs.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 font-mono text-[11px] font-bold text-amber-400">03</span>
+                <span><strong class="text-white">Gap Derivation Transparency:</strong> Every gap card shows which exact tokens and doctrinal rules triggered it.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 font-mono text-[11px] font-bold text-amber-400">04</span>
+                <span><strong class="text-white">PIR &rarr; ISR &rarr; ECOA Wargame:</strong> Prunes ruled-out items, ranks Top-8 PIRs, assigns ISR assets, and wargames competing COAs + tactical counter-options.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-6 rounded-xl border border-slate-800 bg-tac-bg/80 p-3.5">
+            <div class="font-mono text-[11px] font-semibold text-slate-400 uppercase mb-1">KM_Doctrine_IG1 // 5D + REVERSE 5D + BOS</div>
+            <p class="text-[11px] text-slate-400">Maps 25 Locked Missing Intelligence Gaps (Sections A–E: SF Cross-Border Ingress/Attack Window/Egress, Enemy Resistance/Tactics, ISR/Fire Distribution, Preventive/Reactive/Defensive/Obstructive/QRT, and IS/CI/Logistics/OCOKA/Deception) across 5D, Reverse 5D, and BOS.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 2: DYNAMIC MISSING INTELLIGENCE GAPS & GROUND-TRUTH TRIAGE       -->
+    <!-- ===================================================================== -->
+    <section id="step2Section" class="hidden step-transition">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-400">STAGE 02 // 25 LOCKED MISSING INTELLIGENCE GAPS (SECTIONS A–E) &amp; GROUND-TRUTH TRIAGE</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Triage 25 Locked Missing Intelligence Gaps Against Ground Reality</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Each Missing Intelligence Gap is tagged by <span class="text-amber-300 font-semibold">5D</span>, <span class="text-rose-300 font-semibold">Reverse 5D</span>, and <span class="text-cyan-300 font-semibold">BOS</span>. Mark each as <span class="text-emerald-400 font-semibold">Confirmed</span>, <span class="text-amber-400 font-semibold">Unknown</span>, or <span class="text-rose-400 font-semibold">Ruled Out</span>.
+          </p>
+        </div>
+
+        <!-- Live Triage Counters -->
+        <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <span id="countConfirmed" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-emerald-300">Confirmed: 0</span>
+          <span id="countUnknown" class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-amber-300">Unknown: 0</span>
+          <span id="countRuledOut" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-rose-300">Ruled Out: 0</span>
+        </div>
+      </div>
+
+      <!-- Quick Sample Ground-Truth Fill Helper -->
+      <div class="mb-5 rounded-xl border border-slate-800 bg-tac-panel/80 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs text-slate-300">
+          <span class="font-mono font-bold text-cyan-400">FAST TRIAGE SIMULATION:</span> Test how ground answers prune gaps, rank Top-8 PIRs, and shift ECOA probabilities:
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="applySampleTriage('confirm_top')" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition">
+            Confirm Top 3 &amp; Rule Out #4
+          </button>
+          <button type="button" onclick="applySampleTriage('deception_trap')" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition">
+            Confirm Secondary/Deception Risks
+          </button>
+          <button type="button" onclick="clearTriage()" class="rounded-lg border border-slate-700 bg-tac-card px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition">
+            Reset All to Unknown
+          </button>
+        </div>
+      </div>
+
+      <!-- Generated Gap Cards Grid -->
+      <div id="gapListContainer" class="space-y-3.5"></div>
+
+      <!-- Bottom Step 2 Navigation -->
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-tac-border bg-tac-panel p-4">
+        <button type="button" onclick="jumpToStep(1)" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-tac-card px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white transition">
+          &larr; Edit Query &amp; Tokens
+        </button>
+        <button
+          type="button"
+          onclick="refineAndPrioritizeGaps()"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400 transition"
+        >
+          <span>Refine &amp; Prioritize Gaps (Top 8 PIRs)</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 3: PRIORITIZED INTELLIGENCE REQUIREMENTS (TOP 8 PIRs)            -->
+    <!-- ===================================================================== -->
+    <section id="step3Section" class="hidden step-transition">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amber-400">STAGE 03 // PRIORITY INTELLIGENCE REQUIREMENTS (PIRs)</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Reduced &amp; Ranked Top-8 Intelligence Gaps</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Ruled-out gaps are excluded. Confirmed hazards and high-impact unknowns are ordered from <span class="font-mono text-amber-300">PIR-01</span> to <span class="font-mono text-amber-300">PIR-08</span>. Use Up/Down to adjust priority manually.
+          </p>
+        </div>
+        <div id="prunedSummaryBadge" class="rounded-lg border border-slate-700 bg-tac-card px-3 py-2 font-mono text-xs text-slate-300"></div>
+      </div>
+
+      <div id="pirListContainer" class="space-y-3"></div>
+
+      <!-- Bottom Step 3 Navigation -->
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-tac-border bg-tac-panel p-4">
+        <button type="button" onclick="jumpToStep(2)" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-tac-card px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white transition">
+          &larr; Back to Gap Triage
+        </button>
+        <button
+          type="button"
+          onclick="generateIsrMatrix()"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition"
+        >
+          <span>Recommend ISR Assets &amp; Collection Plan</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 4: ISR ASSET & COLLECTION TASKING MATRIX                         -->
+    <!-- ===================================================================== -->
+    <section id="step4Section" class="hidden step-transition">
+      <div class="mb-5">
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">STAGE 04 // ISR ASSET &amp; COLLECTION TASKING MATRIX</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Query-Bound Sensor, Source &amp; Force Collection Plan</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Each prioritized gap is paired with multi-discipline collection (<span class="text-cyan-300 font-semibold">IMINT / Sensors</span>, <span class="text-amber-300 font-semibold">HUMINT / Sources</span>, <span class="text-purple-300 font-semibold">SIGINT / EW / Forensics</span>, and <span class="text-emerald-300 font-semibold">Tactical / Operational Action</span>) plus confirmation and negation criteria.
+        </p>
+      </div>
+
+      <!-- Asset Summary Strip -->
+      <div id="assetSummaryStrip" class="mb-5 grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Detailed PIR-to-Asset Tasking Cards -->
+      <div id="isrMatrixContainer" class="space-y-4"></div>
+
+      <!-- Bottom Step 4 Navigation -->
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-tac-border bg-tac-panel p-4">
+        <button type="button" onclick="jumpToStep(3)" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-tac-card px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white transition">
+          &larr; Adjust PIR Priorities
+        </button>
+        <button
+          type="button"
+          onclick="runEcoaWargame()"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400 transition"
+        >
+          <span>Run ECOA Wargaming &amp; Operational Options</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STEP 5: WARGAMING & ENEMY COURSE OF ACTION (ECOA) SYNTHESIS           -->
+    <!-- ===================================================================== -->
+    <section id="step5Section" class="hidden step-transition">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-rose-400">STAGE 05 // WARGAMING, ECOA &amp; TACTICAL/OPERATIONAL OPTIONS</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-1">Competing Enemy Courses of Action, Deception Check &amp; Force Disposition</h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Synthesizes <span class="text-amber-300 font-semibold">Most Likely COA (MLCOA)</span>, <span class="text-rose-400 font-semibold">Most Dangerous COA (MDCOA)</span>, deception/trap indicators, and friendly tactical/operational counter-options tailored to your query.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="downloadMarkdownReport()" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition">
+            Export .MD Report
+          </button>
+          <button type="button" onclick="exportTacticalBrief()" class="rounded-xl border border-slate-700 bg-tac-card px-4 py-2.5 text-xs font-bold text-slate-200 hover:border-amber-500/50 transition">
+            Copy Wargame Brief
+          </button>
+        </div>
+      </div>
+
+      <!-- Top Executive Wargame Callouts (MLCOA, MDCOA, Deception Alert) -->
+      <div id="wargameCallouts" class="mb-6 grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Competing ECOA Probability & Wargame Breakdown Cards -->
+      <div id="ecoaCardsContainer" class="space-y-4 mb-6"></div>
+
+      <!-- Tactical & Operational Force Disposition Options -->
+      <div id="counterDispositionBox" class="rounded-2xl border border-emerald-500/30 bg-tac-panel p-5 sm:p-6 shadow-xl"></div>
+
+      <!-- Bottom Step 5 Navigation -->
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-tac-border bg-tac-panel p-4">
+        <button type="button" onclick="jumpToStep(4)" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-tac-card px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white transition">
+          &larr; Review ISR Asset Tasking
+        </button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="jumpToStep(2)" class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20 transition">
+            Update Ground Answers &amp; Re-Wargame
+          </button>
+          <button type="button" onclick="resetEngine()" class="rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-700 transition">
+            Start New Query
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-tac-border bg-tac-bg/80 py-4 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-7xl px-4">
+      KM_Doctrine_IG1 Tactical &amp; Operational Intelligence Gap Engine &bull; Compositional Semantic Analysis &amp; Wargaming
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- COMPOSITIONAL SEMANTIC ENGINE & APPLICATION LOGIC                       -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * KM_Doctrine_IG1 embedded tactical & operational system instructions.
+     * Used when optional live LLM mode is enabled, and mirrored in the
+     * compositional semantic synthesis rules.
+     */
+    const KM_DOCTRINE_IG1_SYSTEM_PROMPT = `
+You are KM_Doctrine_IG1, a military intelligence gap, tactical, and operational wargaming engine for educational analysis.
+Never dump a generic land-ambush or static 12-question template list onto unrelated queries.
+Every intelligence gap, ISR task, counter-deception check, wargamed ECOA, and friendly operational option must directly reflect the user's exact words, counts, actions, casualty/ambush/IED states, tactics/maneuvers/strategies, and domain/terrain context (maritime, aerial, UAV, drone, ground, plain, mountainous, riverine, village, hilly, urban), and synthesize all 25 locked doctrinal dimensions across Sections A through E:
+A. Special Forces (SF) Cross-Border Ingress, Attack Window & Egress Gaps (Ingress Lanes, Breaches & Border-Obstacle Defeat; Pre-H-Hour Staging, Camouflage & Signature Suppression; Attack Window, Synchronization & Time-on-Target Constraints; Primary, Alternate & Contingency Exfiltration (Egress) Axes; Cross-Border Exfil Pursuit & Cutoff Risk).
+B. Enemy Resistance, Actions, Tactics & Techniques Across the Border (Anticipated Enemy Resistances Across the Border; Enemy Tactical Actions During & After Contact; Asymmetric, Guerrilla & Insurgent Techniques; Terrorist & Sub-Conventional Escalation Tactics; Counter-SF Specialized Tactics & Counter-Ambush Drills).
+C. Enemy Intelligence, Surveillance & Fire Asset Distribution (Enemy HUMINT, Spotters & Informant Grid; Enemy IMINT, EO/IR, Radar & Ground Sensor Layout; Enemy SIGINT, Direction Finding & Electronic Warfare (EW); Enemy Direct, Indirect & Precision Fire Distribution; Fire-to-Target Synchronization & Observed-Fire Spotting).
+D. Enemy Preventive, Reactive, Defensive, Obstructive & QRT Capabilities (Preventive Measures & Border Hardening; Detection & Early-Warning Layers; Obstructive & Mobility-Denial Capabilities; Defensive Positions, Strongpoints & Depth; Reactive Forces, Quick Reaction Teams (QRTs) & Anti-SF Aggression Stoppers).
+E. Internal Security, Counter-Intelligence, Logistics, Terrain/OCOKA & Deception (Internal Security (IS) & Hinterland Stability; Counter-Intelligence (CI), OPSEC & Compromise Risks; Logistics, Caches, Guides & Sustainment; Terrain (OCOKA) & Environmental Modifiers; Deception, Feints, Bait & Information Operations).
+`;
+
+    /**
+     * Central application state.
+     */
+    const appState = {
+      currentStep: 1,
+      maxUnlockedStep: 1,
+      rawQuery: '',
+      engineSource: 'SEMANTIC_COMPOSITOR_IG1',
+      semantics: null,
+      gaps: [],
+      prioritizedPirs: [],
+      ecoaResults: []
+    };
+
+    /**
+     * Quick-test presets covering casualty state, IED/ambush, maritime, UAV/drone,
+     * mountainous maneuver, and riverine/plain/village/hilly/urban contexts.
+     */
+    const PRESET_QUERIES = {
+      dead_soldiers: 'Four dead soldiers found near ridge trail with missing rifles and fresh boot tracks',
+      ied_ambush: 'Command-wire IED and L-shaped ambush suspected along road culvert before convoy transit',
+      maritime_motorboats: 'Three motorboats observed in sea running without AIS toward littoral creek at dusk',
+      drone_uav: 'Two low-flying UAV drones hovering over forward depot and radar site with RF bursts',
+      mountain_flank: 'Company flanking maneuver along mountainous terrain pass and snow saddle at first light',
+      riverine_village_urban: 'Skiffs crossing riverine channel into open plain terrain toward village and urban compound'
+    };
+
+    function toggleLlmConfigPanel() {
+      document.getElementById('llmConfigPanel').classList.toggle('hidden');
+    }
+
+    function updateEngineModeBadge() {
+      const enabled = document.getElementById('useLlmToggle').checked;
+      document.getElementById('engineModeLabel').textContent = enabled
+        ? 'Live LLM + Semantic JS'
+        : 'Semantic JS / LLM';
+    }
+
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toastBanner');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
+
+      msg.textContent = message;
+      banner.classList.remove('hidden', 'border-emerald-500/40', 'border-amber-500/40', 'border-rose-500/40');
+      icon.classList.remove('bg-emerald-500/20', 'text-emerald-400', 'bg-amber-500/20', 'text-amber-400', 'bg-rose-500/20', 'text-rose-400');
+
+      if (type === 'warning') {
+        banner.classList.add('border-amber-500/40');
+        icon.classList.add('bg-amber-500/20', 'text-amber-400');
+        icon.textContent = '!';
+      } else if (type === 'error') {
+        banner.classList.add('border-rose-500/40');
+        icon.classList.add('bg-rose-500/20', 'text-rose-400');
+        icon.textContent = 'X';
+      } else {
+        banner.classList.add('border-emerald-500/40');
+        icon.classList.add('bg-emerald-500/20', 'text-emerald-400');
+        icon.textContent = 'OK';
+      }
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3400);
+    }
+
+    async function loadAndRunPreset(key) {
+      if (!PRESET_QUERIES[key]) return;
+      document.getElementById('queryInput').value = PRESET_QUERIES[key];
+      document.getElementById('step1Warning').classList.add('hidden');
+      renderLiveTokenPreview();
+      await generateIntelligenceGaps();
+    }
+
+    /**
+     * Semantic Lexicon & Rule Dictionaries for compositional query parsing.
+     */
+    const LEXICON = {
+      counts: new Set([
+        'one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve',
+        'single','pair','couple','few','several','multiple','squad','section','platoon','company','battalion','swarm'
+      ]),
+      actors: new Set([
+        'soldier','soldiers','troop','troops','patrol','infantry','scout','scouts','recon','sniper','snipers',
+        'terrorist','terrorists','militant','militants','insurgent','insurgents','fighter','fighters','guerrilla','guerrillas',
+        'crew','sailor','sailors','mariner','mariners','pilot','pilots','operator','operators','civilian','civilians',
+        'shepherd','shepherds','villager','villagers','porter','porters','guide','guides','hostage','hostages','convoy'
+      ]),
+      actions: new Set([
+        'found','discovered','spotted','seen','observed','detected','sighted','tracked','monitored','intercepted',
+        'crossing','moving','advancing','approaching','entering','exiting','infiltrating','exfiltrating','withdrawing',
+        'retreating','hiding','staging','loitering','hovering','orbiting','patrolling','ambushing','attacking','firing',
+        'rigging','planting','dropping','landing','boarding','surrendering','fleeing','missing','lost','trapped'
+      ]),
+      states: [
+        { key: 'casualty_deceased', label: 'CASUALTY / DECEASED', re: /\b(dead|killed|kia|deceased|corpse|corpses|body|bodies|fatality|fatalities|casualty|casualties)\b/i },
+        { key: 'casualty_wounded', label: 'CASUALTY / WOUNDED', re: /\b(wounded|wia|injured|bleeding|hurt|trauma|medevac|casevac)\b/i },
+        { key: 'casualty_missing_pow', label: 'MISSING / POW / DETAINED', re: /\b(missing|mia|lost|unaccounted|pow|captured|detained|prisoner|hostage)\b/i },
+        { key: 'ambush_threat', label: 'AMBUSH / KILL-ZONE', re: /\b(ambush|ambushed|kill[- ]?zone|cut[- ]?off|stop[- ]?group|bait|trap|l[- ]?shaped|linear ambush)\b/i },
+        { key: 'ied_explosive', label: 'IED / MINE / ORDNANCE', re: /\b(ied|mine|mines|landmine|booby[- ]?trap|uxo|explosive|explosives|command[- ]?wire|pressure[- ]?plate|vbied|grenade|mortar|rocket)\b/i },
+        { key: 'recon_surveillance', label: 'RECON / SURVEILLANCE', re: /\b(recon|reconnaissance|surveillance|spying|watching|overwatch|op\b|observation post|listening post|lp\b|loitering)\b/i },
+        { key: 'logistics_cache', label: 'LOGISTICS / CACHE / SUPPLY', re: /\b(ration|rations|supply|supplies|resupply|cache|hideout|safe[- ]?house|bag|bags|rucksack|cargo|ammunition|ammo|fuel)\b/i },
+        { key: 'border_crossing', label: 'CROSS-BORDER / INFILTRATION', re: /\b(cross[- ]?border|border|loc\b|line of control|lac\b|fence|international boundary|ib\b|crossing|ingress|egress|exfil|infil)\b/i },
+        { key: 'sf_special_ops', label: 'SPECIAL FORCES / DIRECT ACTION', re: /\b(special forces|sf\b|sof\b|commando|para|direct action|surgical|attack window|h[- ]?hour|time[- ]?on[- ]?target|tot\b|rally point)\b/i },
+        { key: 'qrt_counter_aggression', label: 'QRT / ENEMY REACTION / CUTOFF', re: /\b(qrt\b|quick reaction|reaction force|reinforcement|pursuit|encircle|encirclement|cutoff|stop[- ]?group|counter[- ]?attack)\b/i },
+        { key: 'internal_security_terror', label: 'INTERNAL SECURITY / INSURGENCY / TERROR', re: /\b(internal security|insurgency|insurgent|terrorism|terrorist|asymmetric|guerrilla|ogw|overground|sleeper|unrest|curfew|sabotage)\b/i }
+      ],
+      tactics: [
+        { key: 'flanking', label: 'MANEUVER: FLANKING', re: /\b(flank|flanking|flanked)\b/i },
+        { key: 'envelopment', label: 'MANEUVER: ENVELOPMENT', re: /\b(envelop|envelopment|encircle|encirclement|pincher|cutoff|cut[- ]?off)\b/i },
+        { key: 'turning_movement', label: 'MANEUVER: TURNING MOVEMENT', re: /\b(turning movement|deep strike|rearward)\b/i },
+        { key: 'infiltration', label: 'TACTIC: INFILTRATION', re: /\b(infiltrat|infiltration|penetration|slip[- ]?through)\b/i },
+        { key: 'exfiltration', label: 'TACTIC: EXFILTRATION', re: /\b(exfiltrat|exfiltration|egress|extract|extraction)\b/i },
+        { key: 'feint_deception', label: 'STRATEGY: FEINT / DECEPTION', re: /\b(feint|decoy|diversion|demonstration|deception|maskirovka|spoof|spoofing|camouflage)\b/i },
+        { key: 'retrograde', label: 'MANEUVER: RETROGRADE / DELAY', re: /\b(retrograde|delay|withdrawal|withdraw|break contact|fallback)\b/i },
+        { key: 'cordon_raid', label: 'TACTIC: CORDON / RAID / ASSAULT', re: /\b(cordon|raid|assault|breach|sweep|clear|clearance|block|blocking)\b/i },
+        { key: 'overwatch_bounding', label: 'TECHNIQUE: BOUNDING / OVERWATCH', re: /\b(bounding|overwatch|screen|screening|guard)\b/i }
+      ],
+      equipment: new Set([
+        'ak-47','ak47','rifle','rifles','carbine','pistol','machine','mg','lmg','sniper','radio','radios',
+        'comms','antenna','radar','sonar','ais','gps','gnss','uav','drone','drones','motorboat','motorboats',
+        'boat','boats','skiff','skiffs','vessel','vessels','ship','trawler','truck','trucks','suv','suvs',
+        'vehicle','vehicles','convoy','helicopter','aircraft','jet','sensor','sensors','optics','thermal'
+      ]),
+      domains: [
+        { key: 'uav', label: 'DOMAIN: UAV', re: /\b(uav|uas|unmanned aerial)\b/i },
+        { key: 'drone', label: 'DOMAIN: DRONE', re: /\b(drone|drones|quadcopter|fpv|loitering munition)\b/i },
+        { key: 'aerial', label: 'DOMAIN: AERIAL', re: /\b(aerial|aircraft|airspace|helicopter|chopper|aviation|fighter|jet|airdrop|airborne)\b/i },
+        { key: 'maritime', label: 'DOMAIN: MARITIME', re: /\b(maritime|sea|ocean|motorboat|motorboats|boat|boats|skiff|skiffs|vessel|ship|trawler|littoral|coast|coastal|naval|harbor|harbour|offshore)\b/i },
+        { key: 'riverine', label: 'TERRAIN: RIVERINE', re: /\b(riverine|river|rivers|canal|estuary|delta|ferry|waterway|creek|bank|riverbank)\b/i },
+        { key: 'mountainous', label: 'TERRAIN: MOUNTAINOUS', re: /\b(mountainous|mountain|mountains|alpine|glacier|high pass|pass|snow|crag|massif)\b/i },
+        { key: 'hilly', label: 'TERRAIN: HILLY', re: /\b(hilly|hill|hills|spur|spurs|foothill|knoll|upland|ridge|ridgeline)\b/i },
+        { key: 'village', label: 'TERRAIN: VILLAGE', re: /\b(village|villages|hamlet|settlement|rural|dhok|agrarian|orchard)\b/i },
+        { key: 'plain', label: 'TERRAIN: PLAIN', re: /\b(plain|plains|flatland|open field|open ground|steppe|valley floor|basin)\b/i },
+        { key: 'urban', label: 'TERRAIN: URBAN', re: /\b(urban|city|town|compound|building|buildings|street|market|apartment|suburb|built-up)\b/i },
+        { key: 'ground', label: 'DOMAIN: GROUND', re: /\b(ground|land|jungle|forest|woods|trail|track|road|highway|culvert|bridge|patrol|infantry|armored|armor)\b/i }
+      ]
+    };
+
+    /**
+     * Tokenizes raw query text into categorized semantic tokens for visual
+     * highlighting and compositional gap synthesis.
+     */
+    function analyzeQueryTokens(rawQuery) {
+      const cleaned = rawQuery.trim();
+      const rawTokens = cleaned.split(/(\s+|[.,;:!?()[\]"]+)/).filter(Boolean);
+      const highlighted = [];
+      const extracted = {
+        raw: cleaned,
+        counts: [],
+        actors: [],
+        actions: [],
+        states: [],
+        tactics: [],
+        equipment: [],
+        domains: [],
+        numbers: [],
+        locationPhrase: '',
+        subjectSummary: ''
+      };
+
+      // Extract numeric tokens and phrases
+      const numMatches = cleaned.match(/\b\d+\b/g);
+      if (numMatches) extracted.numbers = numMatches;
+
+      // Extract location phrase after prepositions like near/at/in/over/toward/along/sector
+      const locMatch = cleaned.match(/\b(?:near|at|in|over|toward|towards|along|on|sector)\s+([a-zA-Z0-9\-]+(?:\s+[a-zA-Z0-9\-]+){0,3})/i);
+      if (locMatch) {
+        extracted.locationPhrase = locMatch[1].replace(/[.,;:!?]+$/, '').trim();
+      }
+
+      // Check multi-word states, tactics, and domains first
+      for (const s of LEXICON.states) {
+        if (s.re.test(cleaned)) extracted.states.push(s);
+      }
+      for (const t of LEXICON.tactics) {
+        if (t.re.test(cleaned)) extracted.tactics.push(t);
+      }
+      for (const d of LEXICON.domains) {
+        if (d.re.test(cleaned)) extracted.domains.push(d);
+      }
+
+      // Token-by-token classification for highlighting
+      rawTokens.forEach(tok => {
+        if (/^\s+$/.test(tok) || /^[.,;:!?()[\]"]+$/.test(tok)) return;
+        const low = tok.toLowerCase().replace(/^[^a-z0-9-]+|[^a-z0-9-]+$/g, '');
+        if (!low) return;
+
+        let role = 'CONTEXT';
+        let badgeClass = 'border-slate-700 bg-slate-800/80 text-slate-300';
+
+        if (/^\d+$/.test(low) || LEXICON.counts.has(low)) {
+          role = 'COUNT';
+          badgeClass = 'border-amber-500/40 bg-amber-500/15 text-amber-300';
+          if (!extracted.counts.includes(tok)) extracted.counts.push(tok);
+        } else if (LEXICON.actors.has(low)) {
+          role = 'ACTOR';
+          badgeClass = 'border-rose-500/40 bg-rose-500/15 text-rose-300';
+          if (!extracted.actors.includes(low)) extracted.actors.push(low);
+        } else if (LEXICON.actions.has(low)) {
+          role = 'ACTION';
+          badgeClass = 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+          if (!extracted.actions.includes(low)) extracted.actions.push(low);
+        } else if (LEXICON.equipment.has(low)) {
+          role = 'EQUIPMENT';
+          badgeClass = 'border-purple-500/40 bg-purple-500/15 text-purple-300';
+          if (!extracted.equipment.includes(tok)) extracted.equipment.push(tok);
+        } else if (LEXICON.domains.some(d => d.re.test(low))) {
+          role = 'DOMAIN/TERRAIN';
+          badgeClass = 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300';
+        } else if (
+          LEXICON.states.some(s => s.re.test(low)) ||
+          LEXICON.tactics.some(t => t.re.test(low))
+        ) {
+          role = 'STATE/TACTIC';
+          badgeClass = 'border-orange-500/40 bg-orange-500/15 text-orange-300';
+        }
+
+        highlighted.push({ token: tok, role, badgeClass });
+      });
+
+      // Build concise subject summary from exact user query
+      const countPart = extracted.counts[0] || extracted.numbers[0] || 'observed';
+      const actorPart = extracted.actors.length > 0 ? extracted.actors.join('/') : 'element';
+      const locPart = extracted.locationPhrase ? ` near ${extracted.locationPhrase}` : '';
+      extracted.cleanSubject = `the ${countPart} ${actorPart}`.replace(/\s+/g, ' ').trim();
+      const statePart = extracted.states.length > 0 ? `[${extracted.states.map(x => x.label).join(', ')}]` : '';
+      extracted.subjectSummary = `${countPart} ${actorPart} ${statePart}${locPart}`.replace(/\s+/g, ' ').trim();
+
+      extracted.highlightedTokens = highlighted;
+      return extracted;
+    }
+
+    /**
+     * CORE COMPOSITIONAL MISSING INTELLIGENCE GAP SYNTHESIZER (20 GAPS: MG-01..MG-20).
+     * Never repeats the raw query sentence; uses concise subject references, 5D,
+     * Reverse 5D (Adversary Counter-5D), and Battle Operating Systems (BOS).
+     */
+    function synthesizeDynamicSemanticGaps(sem) {
+      const subj = sem.cleanSubject;
+      const countStr = sem.counts[0] || sem.numbers[0] || 'observed';
+      const actorStr = sem.actors.length > 0 ? sem.actors.join(', ') : 'observed element';
+      const actionStr = sem.actions.length > 0 ? sem.actions.join(' / ') : 'reported movement/activity';
+      const gearStr = sem.equipment.length > 0 ? sem.equipment.join(', ') : 'unverified weapons/gear/platform';
+      const locStr = sem.locationPhrase ? `near ${sem.locationPhrase}` : 'in the target/border sector';
+      const envClause = getDomainConstraintClause(sem);
+
+      const hasCasualty = sem.states.some(s => s.key.startsWith('casualty_'));
+      const hasIed = sem.states.some(s => s.key === 'ied_explosive');
+      const hasBorder = sem.states.some(s => s.key === 'border_crossing');
+      const tacticNames = sem.tactics.map(t => t.label).join(', ') || 'unconfirmed tactical maneuver';
+
+      return [
+        // =========================================================================
+        // SECTION A: SPECIAL FORCES (SF) CROSS-BORDER INGRESS, ATTACK WINDOW & EGRESS GAPS
+        // =========================================================================
+        {
+          id: 'MG-01',
+          section: 'SECTION A // SF CROSS-BORDER INGRESS, ATTACK WINDOW & EGRESS GAPS',
+          category: 'A1 // INGRESS LANES, BREACHES & BORDER-OBSTACLE DEFEAT',
+          fiveD: '5D: DENY / DELIVER',
+          reverse5D: 'REV-5D: COVERT INFIL / OBSTACLE DEFEAT',
+          bos: 'BOS: MOBILITY / COUNTERMOBILITY',
+          triggers: ['SEC-A: INGRESS & BREACHES', hasBorder ? 'CROSS-BORDER RULE' : `ACTOR: ${actorStr}`, locStr],
+          question: `Regarding ${subj} (${gearStr}) ${locStr} across ${envClause}: which unguarded gaps, fence breaches, dead-ground nullahs, river crossings, coastal/littoral seams, or high mountain passes permit covert SF ingress without tripping tripwires, seismic/acoustic sensors, or patrols—and where are enemy obstacles or mined approaches staged?`,
+          rationale: 'Maps covert cross-border ingress lanes, sensor-free seams, and enemy obstacle/mine belts prior to crossing.',
+          baseUrgency: 99,
+          ecoaWeights: { primary: 36, logistics: 28, deception: 24, overwatch: 22 },
+          isr: {
+            imint: `Map fence breaches, dead-ground nullahs, river crossings, littoral seams, and mountain passes ${locStr} across ${envClause} using high-res EO/IR.`,
+            humint: `Debrief border scouts, trackers, and cross-border guides on unguarded gaps, tripwires, and mined approaches.`,
+            sigint: `Scan border segments for seismic/acoustic sensor relays and unattended ground sensor transmissions.`,
+            ground: `Reconnoiter ingress lane stealthily and mark obstacle/minefield bypasses before committing SF teams.`,
+            confirmCriterion: `Covert ingress seam verified free of active tripwires, sensors, and mines.`,
+            negateCriterion: `Approach is saturated with mined obstacles, seismic sensors, or continuous patrol coverage.`
+          }
+        },
+        {
+          id: 'MG-02',
+          section: 'SECTION A // SF CROSS-BORDER INGRESS, ATTACK WINDOW & EGRESS GAPS',
+          category: 'A2 // PRE-H-HOUR STAGING, CAMOUFLAGE & SIGNATURE SUPPRESSION',
+          fiveD: '5D: DETECT / DETER',
+          reverse5D: 'REV-5D: THERMAL / ACOUSTIC / RF MASKING',
+          bos: 'BOS: MANEUVER / CSS',
+          triggers: ['SEC-A: PRE-H-HOUR STAGING', `GEAR: ${gearStr}`, locStr],
+          question: `In connection with ${subj} ${locStr}: where can SF teams assemble, cache heavy/special gear, suppress thermal/acoustic/RF/odor signatures, and conduct final rehearsals prior to crossing without alerting border outposts or local informants?`,
+          rationale: 'Secures pre-H-hour assembly, heavy-gear caching, and multispectral signature suppression prior to border crossing.',
+          baseUrgency: 93,
+          ecoaWeights: { primary: 26, logistics: 34, deception: 26, overwatch: 20 },
+          isr: {
+            imint: `Assess thermal/visual concealment of staging hides and cache sites across ${envClause} from enemy outpost sightlines.`,
+            humint: `Verify absence of local informants, herders, or border watchmen near pre-H-hour assembly areas.`,
+            sigint: `Enforce strict EMCON and verify zero RF/electronic leakage during staging and rehearsals.`,
+            ground: `Occupy concealed hide site, suppress thermal/acoustic/odor signatures, and cache non-assault load.`,
+            confirmCriterion: `Concealed staging hide verified outside enemy outpost visual arcs and informant routes.`,
+            negateCriterion: `Staging zone exposed to border post optics or local pedestrian/herder traffic.`
+          }
+        },
+        {
+          id: 'MG-03',
+          section: 'SECTION A // SF CROSS-BORDER INGRESS, ATTACK WINDOW & EGRESS GAPS',
+          category: 'A3 // ATTACK WINDOW, SYNCHRONIZATION & TIME-ON-TARGET CONSTRAINTS',
+          fiveD: '5D: DELIVER',
+          reverse5D: 'REV-5D: EXPLOITING ROTATIONAL / WEATHER TROUGHS',
+          bos: 'BOS: MANEUVER / C2',
+          triggers: ['SEC-A: ATTACK WINDOW & TOT', `ACTION: ${actionStr}`, locStr],
+          question: `For ${subj} engaged in ${actionStr} ${locStr}: what exact timing window (moonlight/darkness, weather/fog/low cloud, tide, shift change, or enemy sleep/rotational trough) governs infiltration, objective strike/recon, and exfiltration—and what happens if weather, contact, or delay compresses the window?`,
+          rationale: 'Synchronizes infiltration, Time-on-Target (TOT), and exfiltration against environmental and enemy rotational windows.',
+          baseUrgency: 95,
+          ecoaWeights: { primary: 38, logistics: 22, deception: 20, overwatch: 22 },
+          isr: {
+            imint: `Track illumination/moonlight cycles, tide tables, fog/low-cloud forecasts, and enemy post shift patterns.`,
+            humint: `Confirm enemy sentry rotation schedules, sleep troughs, and routine patrol timings ${locStr}.`,
+            sigint: `Monitor traffic cadence drops on enemy comms nets to pinpoint rotational/sleep troughs.`,
+            ground: `Establish strict abort/fallback time-gates in case weather, contact, or friction compresses the TOT window.`,
+            confirmCriterion: `Synchronized darkness/weather/shift-change window confirmed with contingency abort gates.`,
+            negateCriterion: `Adversary alert posture or weather shift closes the planned infiltration/strike window.`
+          }
+        },
+        {
+          id: 'MG-04',
+          section: 'SECTION A // SF CROSS-BORDER INGRESS, ATTACK WINDOW & EGRESS GAPS',
+          category: 'A4 // PRIMARY, ALTERNATE & CONTINGENCY EXFILTRATION (EGRESS) AXES',
+          fiveD: '5D: DENY / DELIVER',
+          reverse5D: 'REV-5D: MULTI-AXIS EGRESS & E&E',
+          bos: 'BOS: MANEUVER',
+          triggers: ['SEC-A: EGRESS & E&E AXES', `ACTOR: ${actorStr}`, locStr],
+          question: `Relative to ${subj} ${locStr} across ${envClause}: which distinct egress routes—including rally points, exfil lanes, dead-drop/cache points, extraction/link-up zones, and escape-and-evasion (E&E) corridors—remain viable if the primary return route is compromised or blocked?`,
+          rationale: 'Guarantees pre-planned primary, alternate, and contingency egress, rally points, caches, and E&E corridors.',
+          baseUrgency: 96,
+          ecoaWeights: { primary: 30, logistics: 34, deception: 22, overwatch: 20 },
+          isr: {
+            imint: `Map primary, alternate, and contingency egress lanes, extraction/link-up zones, and E&E corridors across ${envClause}.`,
+            humint: `Verify covert dead-drop/cache locations and safe E&E terrain features with sector specialists.`,
+            sigint: `Pre-assign emergency E&E beacon frequencies and low-probability-of-intercept link-up signals.`,
+            ground: `Designate objective rally points (ORPs), en-route rally points, and split-team E&E azimuths prior to crossing.`,
+            confirmCriterion: `At least three distinct egress axes and E&E corridors validated clear of enemy blocking positions.`,
+            negateCriterion: `Terrain bottlenecks restrict withdrawal to a single predictable return route.`
+          }
+        },
+        {
+          id: 'MG-05',
+          section: 'SECTION A // SF CROSS-BORDER INGRESS, ATTACK WINDOW & EGRESS GAPS',
+          category: 'A5 // CROSS-BORDER EXFIL PURSUIT & CUTOFF RISK',
+          fiveD: '5D: DENY / DESTROY',
+          reverse5D: 'REV-5D: PARALLEL PURSUIT & BOTTLENECK SEALING',
+          bos: 'BOS: MANEUVER / MOBILITY',
+          triggers: ['SEC-A: EXFIL PURSUIT & CUTOFF', `COUNT: ${countStr}`, locStr],
+          question: `Regarding ${subj} ${locStr}: how quickly can enemy border units, mobile columns, or forward posts shift to cut off SF egress routes, seal river/pass bottlenecks, or run parallel pursuit along likely withdrawal vectors?`,
+          rationale: 'Quantifies enemy pursuit speed and bottleneck-sealing capability before withdrawal begins.',
+          baseUrgency: 94,
+          ecoaWeights: { primary: 36, logistics: 24, deception: 24, overwatch: 22 },
+          isr: {
+            imint: `Monitor enemy forward posts, motor pools, and mobile columns along roads parallel to SF withdrawal vectors.`,
+            humint: `Assess enemy border-unit reaction speeds and historical pursuit patterns across river/pass bottlenecks.`,
+            sigint: `Listen for alert broadcasts mobilizing border posts to seal crossing sites or mountain passes.`,
+            ground: `Position friendly overwatch/blocking elements or diversionary fires to keep egress bottlenecks open.`,
+            confirmCriterion: `Enemy mobile columns or border posts positioned within rapid cutoff range of egress bottlenecks.`,
+            negateCriterion: `Enemy reaction units lack mobility or road access to intercept withdrawal vectors.`
+          }
+        },
+
+        // =========================================================================
+        // SECTION B: ENEMY RESISTANCE, ACTIONS, TACTICS & TECHNIQUES ACROSS THE BORDER
+        // =========================================================================
+        {
+          id: 'MG-06',
+          section: 'SECTION B // ENEMY RESISTANCE, ACTIONS, TACTICS & TECHNIQUES ACROSS THE BORDER',
+          category: 'B1 // ANTICIPATED ENEMY RESISTANCES ACROSS THE BORDER',
+          fiveD: '5D: DESTROY / DELIVER',
+          reverse5D: 'REV-5D: LAYERED RESISTANCE & BOOBY TRAPS',
+          bos: 'BOS: MANEUVER / FIRE SUPPORT',
+          triggers: ['SEC-B: ENEMY RESISTANCES', hasCasualty || hasIed ? 'CASUALTY/IED RULE' : `GEAR: ${gearStr}`, locStr],
+          question: hasCasualty
+            ? `Given the casualty state of ${subj} ${locStr}: what spectrum of resistance—from hasty small-arms fire, tripwire/command IEDs, and booby-trapped structures to deliberate strongpoint defense, counter-attacks, or encirclement—caused this state and awaits SF teams on ingress, on objective, or during egress?`
+            : `What spectrum of resistance—from hasty small-arms fire, tripwire/command IEDs, and booby-trapped structures to deliberate strongpoint defense, counter-attacks, or encirclement—can SF teams encounter from ${subj} (${gearStr}) ${locStr} on ingress, on objective, or during egress?`,
+          rationale: 'Prepares assault and security elements for every tier of cross-border resistance from IEDs to encirclement.',
+          baseUrgency: 98,
+          ecoaWeights: { primary: 42, logistics: 14, deception: 28, overwatch: 22 },
+          isr: {
+            imint: `Inspect objective approaches and structures ${locStr} for firing pits, tripwires, disturbed soil, and strongpoints.`,
+            humint: `Review recent cross-border engagement patterns for booby-trapped structures and counter-attack doctrine.`,
+            sigint: `Scan for command-detonation IED frequencies and local tactical radio nets.`,
+            ground: `Equip lead teams with breach/EOD detection gear and establish outer isolation against encirclement.`,
+            confirmCriterion: `Indicators of prepared strongpoints, tripwire/command IEDs, or counter-attack reserves detected.`,
+            negateCriterion: `Target area shows light/unprepared security with no engineered obstacles or encirclement forces.`
+          }
+        },
+        {
+          id: 'MG-07',
+          section: 'SECTION B // ENEMY RESISTANCE, ACTIONS, TACTICS & TECHNIQUES ACROSS THE BORDER',
+          category: 'B2 // ENEMY TACTICAL ACTIONS DURING & AFTER CONTACT',
+          fiveD: '5D: DELIVER / DESTROY',
+          reverse5D: 'REV-5D: CONTACT DRILLS & INDIRECT FIRE CALLS',
+          bos: 'BOS: MANEUVER / FIRE SUPPORT',
+          triggers: ['SEC-B: POST-CONTACT ACTIONS', `ACTION: ${actionStr}`, locStr],
+          question: `When ${subj} ${locStr} are hit or compromised: how do opposing forces react—do they break contact and withdraw to hardened cover, fight from prepared firing pits, call indirect/rocket/mortar fire onto predicted egress routes, or shift to area cordons?`,
+          rationale: 'Anticipates enemy immediate-action drills upon contact so SF teams do not walk into pre-registered mortar/rocket fires.',
+          baseUrgency: 92,
+          ecoaWeights: { primary: 38, logistics: 16, deception: 24, overwatch: 26 },
+          isr: {
+            imint: `Identify hardened cover, prepared firing pits, and mortar/rocket pits within range of ${locStr}.`,
+            humint: `Analyze enemy unit SOPs upon contact: stand-and-fight, break-contact, or immediate area cordon.`,
+            sigint: `Monitor fire-direction nets for pre-registered target calls onto egress trails and nullahs.`,
+            ground: `Shift off the objective immediately post-strike using non-standard egress vectors to evade indirect fire.`,
+            confirmCriterion: `Pre-registered mortar/rocket targets or area-cordon protocols linked to the objective.`,
+            negateCriterion: `Local force lacks indirect-fire links or hardened fallback positions.`
+          }
+        },
+        {
+          id: 'MG-08',
+          section: 'SECTION B // ENEMY RESISTANCE, ACTIONS, TACTICS & TECHNIQUES ACROSS THE BORDER',
+          category: 'B3 // ASYMMETRIC, GUERRILLA & INSURGENT TECHNIQUES',
+          fiveD: '5D: DETECT / DETER',
+          reverse5D: 'REV-5D: GUERRILLA / STAY-BEHIND / CIVILIAN MINGLING',
+          bos: 'BOS: INTELLIGENCE / MANEUVER',
+          triggers: ['SEC-B: ASYMMETRIC / INSURGENT', `TACTICS: ${tacticNames}`, locStr],
+          question: `In the sector of ${subj} ${locStr}: what asymmetric and insurgent techniques—such as hit-and-run harassment, stay-behind ambushes, false/spoofed surrender or distress cues, civilian/non-combatant mingling, or local guide/informant reporting—are active in the operational area?`,
+          rationale: 'Counters guerrilla stay-behind ambushes, spoofed surrender/distress traps, and civilian mingling.',
+          baseUrgency: 91,
+          ecoaWeights: { primary: 26, logistics: 20, deception: 38, overwatch: 20 },
+          isr: {
+            imint: `Use high-zoom EO/IR to detect stay-behind teams on the back-trail and distinguish armed fighters from civilians.`,
+            humint: `Assess active insurgent cells, local guide/informant networks, and recent spoofed-surrender incidents.`,
+            sigint: `Monitor local civilian cell traffic for spotter reporting on friendly movement.`,
+            ground: `Maintain rear security against stay-behind ambushes, treat surrender/distress cues with standoff caution, and enforce strict PID.`,
+            confirmCriterion: `Active insurgent stay-behind cells, informant reporting, or civilian mingling verified ${locStr}.`,
+            negateCriterion: `Area is uninhabited and strictly conventional military terrain.`
+          }
+        },
+        {
+          id: 'MG-09',
+          section: 'SECTION B // ENEMY RESISTANCE, ACTIONS, TACTICS & TECHNIQUES ACROSS THE BORDER',
+          category: 'B4 // TERRORIST & SUB-CONVENTIONAL ESCALATION TACTICS',
+          fiveD: '5D: DETER / DENY',
+          reverse5D: 'REV-5D: DIVERSIONARY STRIKES & SLEEPER ACTIVATION',
+          bos: 'BOS: INTELLIGENCE / C2',
+          triggers: ['SEC-B: TERRORIST ESCALATION', `ACTOR: ${actorStr}`, locStr],
+          question: `Linked to ${subj} ${locStr}: what terrorist or sub-conventional tactics—such as soft-target/infrastructure extortion, mass-casualty distraction attacks, hostage/detainee leverage, media/information exploitation, or sleeper/cell activation—could be triggered to distract or pin down friendly forces?`,
+          rationale: 'Anticipates retaliatory or diversionary terrorist escalation, hostage leverage, and sleeper-cell activation.',
+          baseUrgency: 87,
+          ecoaWeights: { primary: 24, logistics: 18, deception: 36, overwatch: 20 },
+          isr: {
+            imint: `Increase surveillance over vulnerable soft targets, infrastructure nodes, and border settlements.`,
+            humint: `Task intelligence networks to watch for sleeper-cell activation, hostage movement, or media staging.`,
+            sigint: `Track encrypted messaging surges and cross-border handler instructions to dormant cells.`,
+            ground: `Alert hinterland security forces and protect soft targets/infrastructure before launching cross-border action.`,
+            confirmCriterion: `Chatter or movement indicates sleeper activation or diversionary soft-target planning.`,
+            negateCriterion: `No dormant terrorist infrastructure or soft-target threat indicators present.`
+          }
+        },
+        {
+          id: 'MG-10',
+          section: 'SECTION B // ENEMY RESISTANCE, ACTIONS, TACTICS & TECHNIQUES ACROSS THE BORDER',
+          category: 'B5 // COUNTER-SF SPECIALIZED TACTICS & COUNTER-AMBUSH DRILLS',
+          fiveD: '5D: DENY / DESTROY',
+          reverse5D: 'REV-5D: TRACKER DOGS / THERMAL AMBUSHES / FALSE EXFIL TRAPS',
+          bos: 'BOS: MANEUVER / INTELLIGENCE',
+          triggers: ['SEC-B: COUNTER-SF DRILLS', `ENV: ${envClause}`, locStr],
+          question: `Operating against ${subj} ${locStr} across ${envClause}: what specific counter-infiltration and counter-SF drills (immediate ambush drills, anti-tunnel/anti-cave sweeps, tracker/dog teams, night-vision/thermal ambushes on tracks, or false exfil traps) has the adversary practiced in this sector?`,
+          rationale: 'Accounts for specialized adversary counter-SF units, tracker dogs, thermal track ambushes, and false exfil traps.',
+          baseUrgency: 94,
+          ecoaWeights: { primary: 34, logistics: 18, deception: 34, overwatch: 24 },
+          isr: {
+            imint: `Scan likely tracks, caves, and exfil funnels at night for concealed thermal/NVG ambush teams.`,
+            humint: `Identify deployment of enemy tracker/dog units, anti-tunnel teams, or specialized counter-SF detachments.`,
+            sigint: `Intercept counter-infiltration net drills and night-ambush coordination messages.`,
+            ground: `Use anti-tracking/scent-masking measures, avoid established tracks at night, and never use obvious exfil funnels.`,
+            confirmCriterion: `Enemy counter-SF units, tracker teams, or thermal track ambushes confirmed in sector.`,
+            negateCriterion: `Adversary forces consist solely of static line troops without specialized counter-SF capability.`
+          }
+        },
+
+        // =========================================================================
+        // SECTION C: ENEMY INTELLIGENCE, SURVEILLANCE & FIRE ASSET DISTRIBUTION
+        // =========================================================================
+        {
+          id: 'MG-11',
+          section: 'SECTION C // ENEMY INTELLIGENCE, SURVEILLANCE & FIRE ASSET DISTRIBUTION',
+          category: 'C1 // ENEMY HUMINT, SPOTTERS & INFORMANT GRID',
+          fiveD: '5D: DETECT / DETER',
+          reverse5D: 'REV-5D: OGW & FORWARD OBSERVER SCREEN',
+          bos: 'BOS: INTELLIGENCE',
+          triggers: ['SEC-C: ENEMY HUMINT GRID', `ACTOR: ${actorStr}`, locStr],
+          question: `Around ${subj} ${locStr}: where are enemy forward observers, border watchmen, village/settlement informants, shepherds/porters/traders acting as eyes-and-ears, and overground workers (OGWs) positioned to spot or report movement?`,
+          rationale: 'Maps the human-intelligence tripwire grid (spotters, watchmen, herders, porters, traders, OGWs).',
+          baseUrgency: 93,
+          ecoaWeights: { primary: 26, logistics: 24, deception: 34, overwatch: 26 },
+          isr: {
+            imint: `Monitor high vantage points, village edges, and grazing trails for stationary spotters or signaling.`,
+            humint: `Cross-check local shepherds, porters, traders, and known OGW suspects for cross-border reporting links.`,
+            sigint: `Identify mobile handsets making short calls from ridges or border settlements when friendly patrols move.`,
+            ground: `Bypass inhabited settlements/grazing meadows and time movement when human traffic is absent.`,
+            confirmCriterion: `Active spotters, watchmen, or OGW reporting nodes identified along approach/objective.`,
+            negateCriterion: `Sector confirmed clear of human observers, herders, and OGW networks.`
+          }
+        },
+        {
+          id: 'MG-12',
+          section: 'SECTION C // ENEMY INTELLIGENCE, SURVEILLANCE & FIRE ASSET DISTRIBUTION',
+          category: 'C2 // ENEMY IMINT, EO/IR, RADAR & GROUND SENSOR LAYOUT',
+          fiveD: '5D: DETECT',
+          reverse5D: 'REV-5D: MULTI-SENSOR SURVEILLANCE OVERLAP',
+          bos: 'BOS: INTELLIGENCE',
+          triggers: ['SEC-C: ENEMY ISR & SENSORS', `GEAR: ${gearStr}`, `ENV: ${envClause}`],
+          question: `Across ${envClause} near ${subj} ${locStr}: how are enemy surveillance towers, thermal/night-vision cameras, ground surveillance radars, unattended ground sensors, drones/UAVs, and trip-flares distributed and overlapped across approaches and avenues?`,
+          rationale: 'Maps overlapping enemy technical ISR coverage so SF teams exploit radar/EO/IR shadows and dead zones.',
+          baseUrgency: 95,
+          ecoaWeights: { primary: 32, logistics: 22, deception: 28, overwatch: 32 },
+          isr: {
+            imint: `Geolocate enemy surveillance towers, mast-mounted EO/IR cameras, radar heads, and UAV launch sites.`,
+            humint: `Collect patrol/source reports on trip-flare belts, buried ground sensors, and thermal camera sweep arcs.`,
+            sigint: `Detect ground-surveillance radar emissions and enemy UAV telemetry/video downlinks.`,
+            ground: `Plot line-of-sight viewsheds to route SF movement exclusively through terrain/radar shadows.`,
+            confirmCriterion: `Overlapping EO/IR, radar, UAV, or trip-flare coverage mapped across primary avenues.`,
+            negateCriterion: `Enemy technical surveillance is degraded, sparse, or blocked by terrain/weather.`
+          }
+        },
+        {
+          id: 'MG-13',
+          section: 'SECTION C // ENEMY INTELLIGENCE, SURVEILLANCE & FIRE ASSET DISTRIBUTION',
+          category: 'C3 // ENEMY SIGINT, DIRECTION FINDING & ELECTRONIC WARFARE (EW)',
+          fiveD: '5D: DETECT / DENY',
+          reverse5D: 'REV-5D: DF TRIANGULATION & RF JAMMING',
+          bos: 'BOS: COMMAND & CONTROL / EW',
+          triggers: ['SEC-C: ENEMY SIGINT & EW', `GEAR: ${gearStr}`, locStr],
+          question: `In the area of ${subj} ${locStr}: where are enemy radio intercept/direction-finding (DF) stations, cellular/tower monitoring, jammers, or anti-drone/RF sensors deployed—and how can they locate SF comms, emitters, or drone links?`,
+          rationale: 'Protects SF communications, emitters, and tactical UAV links from enemy DF triangulation and EW jamming.',
+          baseUrgency: 90,
+          ecoaWeights: { primary: 28, logistics: 18, deception: 26, overwatch: 30 },
+          isr: {
+            imint: `Identify enemy EW vans, DF antenna arrays, and hilltop relay/jammer masts overlooking ${locStr}.`,
+            humint: `Review technical intelligence on adversary cellular/tower monitoring and anti-drone RF detectors.`,
+            sigint: `Conduct friendly spectrum survey to detect active enemy jamming or DF baseline emissions.`,
+            ground: `Enforce strict EMCON, burst/frequency-hopping comms, and pre-briefed lost-comms contingency plans.`,
+            confirmCriterion: `Active enemy DF arrays, cellular monitoring, or RF/GPS jammers detected in range.`,
+            negateCriterion: `RF spectrum is clean with no enemy EW/DF emitters operating in the sector.`
+          }
+        },
+        {
+          id: 'MG-14',
+          section: 'SECTION C // ENEMY INTELLIGENCE, SURVEILLANCE & FIRE ASSET DISTRIBUTION',
+          category: 'C4 // ENEMY DIRECT, INDIRECT & PRECISION FIRE DISTRIBUTION',
+          fiveD: '5D: DELIVER / DESTROY',
+          reverse5D: 'REV-5D: MORTAR / ARTILLERY / SNIPER ENVELOPE',
+          bos: 'BOS: FIRE SUPPORT',
+          triggers: ['SEC-C: ENEMY FIRE ASSETS', `GEAR: ${gearStr}`, locStr],
+          question: `Covering ${subj} ${locStr} across ${envClause}: where are enemy mortars, artillery, rockets, heavy machine guns, anti-tank/anti-air weapons, and designated marksmen/snipers emplaced—and what are their engagement ranges, dead spaces, and fire-support reaction times?`,
+          rationale: 'Maps enemy direct, indirect, anti-air, and sniper weapons, dead spaces, and reaction timelines.',
+          baseUrgency: 96,
+          ecoaWeights: { primary: 40, logistics: 14, deception: 20, overwatch: 32 },
+          isr: {
+            imint: `Locate mortar/artillery pits, HMG bunkers, AT/ADA positions, and sniper hides covering ${locStr}.`,
+            humint: `Assess enemy indirect-fire reaction times and ammunition readiness from border intelligence.`,
+            sigint: `Monitor fire-control radar and artillery/mortar net activity for active readiness states.`,
+            ground: `Exploit weapon dead spaces, plan counter-battery/suppression fires, and deconflict air insertion/extraction.`,
+            confirmCriterion: `Enemy mortars, HMGs, snipers, or ADA weapons confirmed with active fields of fire over target.`,
+            negateCriterion: `Target lies outside enemy indirect/direct weapon fans or weapons are uncrewed.`
+          }
+        },
+        {
+          id: 'MG-15',
+          section: 'SECTION C // ENEMY INTELLIGENCE, SURVEILLANCE & FIRE ASSET DISTRIBUTION',
+          category: 'C5 // FIRE-TO-TARGET SYNCHRONIZATION & OBSERVED-FIRE SPOTTING',
+          fiveD: '5D: DELIVER',
+          reverse5D: 'REV-5D: FORWARD OBSERVER ADJUSTED FIRES',
+          bos: 'BOS: FIRE SUPPORT / INTELLIGENCE',
+          triggers: ['SEC-C: OBSERVED-FIRE SPOTTING', `ENV: ${envClause}`, locStr],
+          question: `Overlooking ${subj} ${locStr}: which enemy observation posts or forward controllers can adjust indirect or direct fire onto SF ingress routes, objectives, or egress corridors—and how fast can fires shift onto a newly detected position?`,
+          rationale: 'Identifies enemy forward observers able to walk artillery/mortar/HMG fire onto SF ingress or egress lanes.',
+          baseUrgency: 91,
+          ecoaWeights: { primary: 34, logistics: 14, deception: 22, overwatch: 34 },
+          isr: {
+            imint: `Perform viewshed analysis from elevated enemy OPs onto SF ingress routes, objectives, and egress corridors.`,
+            humint: `Verify whether enemy OPs house dedicated artillery forward observers or laser designators.`,
+            sigint: `Track laser/RF target-handoff bursts between forward OPs and firing batteries.`,
+            ground: `Blind or neutralize dominating enemy OPs with smoke, EW, or precision fires before crossing exposed ground.`,
+            confirmCriterion: `Dominating enemy OP has clear line-of-sight and active fire-direction link to SF routes.`,
+            negateCriterion: `Terrain masks or darkness/weather blind enemy forward observers.`
+          }
+        },
+
+        // =========================================================================
+        // SECTION D: ENEMY PREVENTIVE, REACTIVE, DEFENSIVE, OBSTRUCTIVE & QRT CAPABILITIES
+        // =========================================================================
+        {
+          id: 'MG-16',
+          section: 'SECTION D // ENEMY PREVENTIVE, REACTIVE, DEFENSIVE, OBSTRUCTIVE & QRT CAPABILITIES',
+          category: 'D1 // PREVENTIVE MEASURES & BORDER HARDENING',
+          fiveD: '5D: DETER / DENY',
+          reverse5D: 'REV-5D: BARRIERS / LIGHTING / CURFEWS',
+          bos: 'BOS: MOBILITY / COUNTERMOBILITY',
+          triggers: ['SEC-D: PREVENTIVE HARDENING', hasBorder ? 'CROSS-BORDER RULE' : 'BARRIER CHECK', locStr],
+          question: `In the sector of ${subj} ${locStr}: what preventive barriers—fencing, lighting, clearing of fields of fire, minefields/obstacles, patrols, curfews, or access controls—are already in place to deter or block crossing before contact occurs?`,
+          rationale: 'Audits pre-existing enemy border hardening, illumination, minefields, patrols, and curfew controls.',
+          baseUrgency: 92,
+          ecoaWeights: { primary: 30, logistics: 24, deception: 22, overwatch: 24 },
+          isr: {
+            imint: `Map multi-tier fencing, floodlighting, cleared fire lanes, and suspected minefields ${locStr}.`,
+            humint: `Confirm local curfews, access-control checkpoints, and border patrol frequency.`,
+            sigint: `Monitor border-security patrol check-ins and perimeter alarm systems.`,
+            ground: `Carry appropriate wire/obstacle breaching tools and avoid illuminated or curfew-monitored zones.`,
+            confirmCriterion: `Hardened border fencing, floodlights, cleared lanes, or strict curfews verified in sector.`,
+            negateCriterion: `Border sector lacks engineered barriers, lighting, or active access controls.`
+          }
+        },
+        {
+          id: 'MG-17',
+          section: 'SECTION D // ENEMY PREVENTIVE, REACTIVE, DEFENSIVE, OBSTRUCTIVE & QRT CAPABILITIES',
+          category: 'D2 // DETECTION & EARLY-WARNING LAYERS',
+          fiveD: '5D: DETECT',
+          reverse5D: 'REV-5D: MULTI-TIER EARLY WARNING',
+          bos: 'BOS: INTELLIGENCE',
+          triggers: ['SEC-D: DETECTION LAYERS', `ENV: ${envClause}`, locStr],
+          question: `Across ${envClause} around ${subj} ${locStr}: how do enemy outer, middle, and inner detection layers overlap—where are the gaps between long-range sensors, trip/alarm lines, outpost visual arcs, and roving patrols?`,
+          rationale: 'Deconstructs enemy outer, middle, and inner warning rings to find unguarded seams for silent penetration.',
+          baseUrgency: 94,
+          ecoaWeights: { primary: 32, logistics: 22, deception: 28, overwatch: 28 },
+          isr: {
+            imint: `Overlay long-range sensor arcs, outpost visual fans, and roving patrol tracks to expose unmonitored seams.`,
+            humint: `Gather intelligence on trip-wire alarm lines and inner-perimeter sentry routines.`,
+            sigint: `Detect wireless trip-sensor alerts and patrol check-in intervals.`,
+            ground: `Time infiltration to pass through roving-patrol intervals and stay beneath visual/sensor arcs.`,
+            confirmCriterion: `Specific seam identified between outer sensor coverage, alarm lines, and inner post visual arcs.`,
+            negateCriterion: `Interlocking outer-to-inner sensors and patrols leave zero unmonitored gap.`
+          }
+        },
+        {
+          id: 'MG-18',
+          section: 'SECTION D // ENEMY PREVENTIVE, REACTIVE, DEFENSIVE, OBSTRUCTIVE & QRT CAPABILITIES',
+          category: 'D3 // OBSTRUCTIVE & MOBILITY-DENIAL CAPABILITIES',
+          fiveD: '5D: DENY / DELIVER',
+          reverse5D: 'REV-5D: DEMOLITIONS / CRATERS / BOOBY-TRAPPED TRAILS',
+          bos: 'BOS: MOBILITY / COUNTERMOBILITY',
+          triggers: ['SEC-D: OBSTRUCTIVE DENIAL', `ENV: ${envClause}`, locStr],
+          question: `Along routes affecting ${subj} ${locStr}: what obstructive measures—demolitions, road craters/barricades, felled trees, flooded/dammed channels, wired choke points, or booby-trapped trails—can enemy engineers or local cells deploy rapidly to slow or channel SF movement?`,
+          rationale: 'Anticipates rapid enemy counter-mobility actions that could channel SF into kill zones or block egress.',
+          baseUrgency: 90,
+          ecoaWeights: { primary: 34, logistics: 22, deception: 28, overwatch: 20 },
+          isr: {
+            imint: `Inspect bridges, culverts, narrow passes, and waterways for pre-chambered demolitions, barricades, or flood gates.`,
+            humint: `Check for forward-staged enemy engineer explosives, abatis materials, or local-cell roadblock teams.`,
+            sigint: `Monitor engineer and local-militia nets for orders to crater roads or wire choke points.`,
+            ground: `Avoid predictable choke points, bypass wired/booby-trapped trails, and maintain alternate cross-country routes.`,
+            confirmCriterion: `Pre-positioned barricades, demolition charges, or choke-point obstacles detected.`,
+            negateCriterion: `Routes and waterways lack engineered obstacles or rapid-denial assets.`
+          }
+        },
+        {
+          id: 'MG-19',
+          section: 'SECTION D // ENEMY PREVENTIVE, REACTIVE, DEFENSIVE, OBSTRUCTIVE & QRT CAPABILITIES',
+          category: 'D4 // DEFENSIVE POSITIONS, STRONGPOINTS & DEPTH',
+          fiveD: '5D: DESTROY',
+          reverse5D: 'REV-5D: BUNKERS / INTERLOCKING FIRES / MUTUAL SUPPORT',
+          bos: 'BOS: MANEUVER / SURVIVABILITY',
+          triggers: ['SEC-D: DEFENSIVE DEPTH', `GEAR: ${gearStr}`, locStr],
+          question: `Around ${subj} ${locStr}: how are enemy defensive positions organized in depth—including bunkers, trenches, interlocking fields of fire, overhead protection, ammunition/supply stocks, and mutual support between posts?`,
+          rationale: 'Evaluates fortification strength, overhead cover, interlocking fires, and mutual post support before assault.',
+          baseUrgency: 91,
+          ecoaWeights: { primary: 38, logistics: 20, deception: 18, overwatch: 26 },
+          isr: {
+            imint: `Map bunker layouts, trench networks, overhead cover, and interlocking fire lanes between adjacent posts.`,
+            humint: `Assess bunker ammunition/water stocks and garrison endurance under isolation.`,
+            sigint: `Map landlines and tactical radio links enabling mutual support between neighboring posts.`,
+            ground: `Isolate supporting posts with blocking/suppression fires and select breach points in bunker dead space.`,
+            confirmCriterion: `Hardened bunkers with overhead protection and mutual support from adjacent posts confirmed.`,
+            negateCriterion: `Positions consist of hasty unfortified shelters without mutual fire support.`
+          }
+        },
+        {
+          id: 'MG-20',
+          section: 'SECTION D // ENEMY PREVENTIVE, REACTIVE, DEFENSIVE, OBSTRUCTIVE & QRT CAPABILITIES',
+          category: 'D5 // REACTIVE FORCES, QUICK REACTION TEAMS (QRTs) & ANTI-SF AGGRESSION STOPPERS',
+          fiveD: '5D: DELIVER / DESTROY',
+          reverse5D: 'REV-5D: QRT / ARMORED / AIR-MOBILE COUNTER-STRIKE',
+          bos: 'BOS: MANEUVER / C2',
+          triggers: ['SEC-D: QRT & ANTI-SF STOPPERS', `COUNT: ${countStr}`, locStr],
+          question: `Within reaction range of ${subj} ${locStr}: where are enemy QRTs, reserve platoons/companies, armored/mechanized/air-mobile reaction elements, and specialized counter-terror/anti-SF units staged—what are their response times, route options, and means to halt or blunt SF aggression?`,
+          rationale: 'Calculates exact QRT, armored, air-mobile, and counter-SF response timelines and anti-aggression capabilities.',
+          baseUrgency: 97,
+          ecoaWeights: { primary: 42, logistics: 16, deception: 24, overwatch: 26 },
+          isr: {
+            imint: `Monitor QRT barracks, vehicle/armor staging yards, and helipads within 30 km of ${locStr}.`,
+            humint: `Verify QRT readiness posture, response times, road/air route options, and anti-SF equipment.`,
+            sigint: `Track QRT alert nets and air-defense/aviation readiness frequencies.`,
+            ground: `Complete objective action and break clean before QRT response window closes; ambushing/blocking QRT routes if required.`,
+            confirmCriterion: `QRT, mechanized reserve, or air-mobile anti-SF element confirmed within rapid response envelope.`,
+            negateCriterion: `Nearest reaction forces are distant, pinned down, or delayed by terrain/weather.`
+          }
+        },
+
+        // =========================================================================
+        // SECTION E: INTERNAL SECURITY, COUNTER-INTELLIGENCE, LOGISTICS, TERRAIN/OCOKA & DECEPTION
+        // =========================================================================
+        {
+          id: 'MG-21',
+          section: 'SECTION E // INTERNAL SECURITY, COUNTER-INTELLIGENCE, LOGISTICS, TERRAIN/OCOKA & DECEPTION',
+          category: 'E1 // INTERNAL SECURITY (IS) & HINTERLAND STABILITY',
+          fiveD: '5D: DETER / DENY',
+          reverse5D: 'REV-5D: CIVIL UNREST & HINTERLAND FLASHPOINTS',
+          bos: 'BOS: COMMAND & CONTROL / INTELLIGENCE',
+          triggers: ['SEC-E: INTERNAL SECURITY', `ACTOR: ${actorStr}`, locStr],
+          question: `Affecting ${subj} ${locStr}: what internal security vulnerabilities, civil unrest, law-and-order flashpoints, protest/strike dynamics, or border-region grievances exist—and how could cross-border actions interact with internal security operations?`,
+          rationale: 'Links cross-border intelligence gaps to hinterland internal security stability, protests, and civil flashpoints.',
+          baseUrgency: 86,
+          ecoaWeights: { primary: 22, logistics: 22, deception: 30, overwatch: 20 },
+          isr: {
+            imint: `Monitor border towns, highways, and critical infrastructure for crowd gatherings, roadblocks, or unrest.`,
+            humint: `Assess border-region grievances, protest/strike triggers, and internal law-and-order flashpoints.`,
+            sigint: `Track local social-media/messaging mobilization that could coincide with cross-border incidents.`,
+            ground: `Coordinate cross-border posture with internal security forces to prevent simultaneous hinterland disruption.`,
+            confirmCriterion: `Active civil unrest, strike/protest calls, or hinterland flashpoints linked to border events.`,
+            negateCriterion: `Hinterland internal security posture is stable with no civil flashpoints.`
+          }
+        },
+        {
+          id: 'MG-22',
+          section: 'SECTION E // INTERNAL SECURITY, COUNTER-INTELLIGENCE, LOGISTICS, TERRAIN/OCOKA & DECEPTION',
+          category: 'E2 // COUNTER-INTELLIGENCE (CI), OPSEC & COMPROMISE RISKS',
+          fiveD: '5D: DENY',
+          reverse5D: 'REV-5D: LEAKS / DOUBLE-AGENTS / FORENSIC & GEAR COMPROMISE',
+          bos: 'BOS: COMMAND & CONTROL / INTELLIGENCE',
+          triggers: ['SEC-E: COUNTER-INTELLIGENCE & OPSEC', hasCasualty ? 'CASUALTY GEAR LOSS' : `GEAR: ${gearStr}`, locStr],
+          question: `Regarding ${subj} (${gearStr}) ${locStr}: where could SF operational security be compromised—via prior planning leaks, compromised caches/comms, local double-agents, forensic/DNA/equipment traces, or captured gear/documents?`,
+          rationale: 'Audits OPSEC, planning leaks, double-agents, forensic/DNA traces, and captured gear/comms compromise.',
+          baseUrgency: 93,
+          ecoaWeights: { primary: 30, logistics: 22, deception: 34, overwatch: 22 },
+          isr: {
+            imint: `Inspect staging areas and withdrawal routes to verify zero abandoned gear, wrappers, or track traces.`,
+            humint: `Vet local guides/sources for double-agent indicators and audit planning compartmentalization.`,
+            sigint: `Zeroize/re-key any potentially compromised comms nets and monitor for adversary spoofing.`,
+            ground: `Enforce strict sterile-loadout discipline, police all forensic/equipment traces, and audit missing gear immediately.`,
+            confirmCriterion: `Indicators of planning leak, double-agent tip-off, or missing/captured friendly gear detected.`,
+            negateCriterion: `Full OPSEC compartmentalization and 100% equipment/trace accountability verified.`
+          }
+        },
+        {
+          id: 'MG-23',
+          section: 'SECTION E // INTERNAL SECURITY, COUNTER-INTELLIGENCE, LOGISTICS, TERRAIN/OCOKA & DECEPTION',
+          category: 'E3 // LOGISTICS, CACHES, GUIDES & SUSTAINMENT',
+          fiveD: '5D: DENY / DELIVER',
+          reverse5D: 'REV-5D: ENEMY CACHES vs. SF SUSTAINMENT LIMITS',
+          bos: 'BOS: COMBAT SERVICE SUPPORT (CSS)',
+          triggers: ['SEC-E: LOGISTICS & SUSTAINMENT', `GEAR: ${gearStr}`, locStr],
+          question: `Connected to ${subj} (${gearStr}) ${locStr}: where are enemy forward caches, resupply points, medical/comms nodes, and local guides/facilitators located—and how do SF sustainment limits (ammo, water, batteries, medical, weight) constrain mission duration and distance?`,
+          rationale: 'Balances enemy cache/facilitator targeting against SF ammunition, water, battery, medical, and load constraints.',
+          baseUrgency: 89,
+          ecoaWeights: { primary: 22, logistics: 42, deception: 18, overwatch: 18 },
+          isr: {
+            imint: `Scan peripheral huts, caves, and clearings ${locStr} for buried caches, resupply drops, or comms nodes.`,
+            humint: `Identify local guides/facilitators and track unusual ration, fuel, or medical-supply movements.`,
+            sigint: `Monitor burner-phone or relay traffic linking field elements to resupply/medical nodes.`,
+            ground: `Calculate SF combat load (ammo, water, batteries, CASEVAC/medical) against mission duration and elevation.`,
+            confirmCriterion: `Enemy forward cache/facilitator node located or SF sustainment threshold constrains mission radius.`,
+            negateCriterion: `No enemy cache infrastructure present and SF sustainment margins cover full mission profile.`
+          }
+        },
+        {
+          id: 'MG-24',
+          section: 'SECTION E // INTERNAL SECURITY, COUNTER-INTELLIGENCE, LOGISTICS, TERRAIN/OCOKA & DECEPTION',
+          category: 'E4 // TERRAIN (OCOKA) & ENVIRONMENTAL MODIFIERS',
+          fiveD: '5D: DETECT / DELIVER',
+          reverse5D: 'REV-5D: OCOKA & MULTI-TERRAIN MODIFIERS',
+          bos: 'BOS: INTELLIGENCE / MOBILITY',
+          triggers: ['SEC-E: TERRAIN (OCOKA)', `ENV: ${envClause}`, locStr],
+          question: `Across ${envClause} around ${subj} ${locStr}: across Observation/Fields of Fire, Cover/Concealment, Obstacles, Key Terrain, and Avenues of Approach—plus weather, altitude, slope, water, or urban/jungle/mountain/riverine/plain/hilly/village conditions—what terrain advantages and hazards govern movement and fires?`,
+          rationale: 'Applies complete OCOKA military terrain analysis across urban, jungle, mountain, riverine, plain, hilly, and village conditions.',
+          baseUrgency: 91,
+          ecoaWeights: { primary: 34, logistics: 24, deception: 20, overwatch: 28 },
+          isr: {
+            imint: `Conduct full OCOKA terrain breakdown (Observation, Cover, Obstacles, Key Terrain, Avenues) over ${locStr}.`,
+            humint: `Verify seasonal water levels, slope trafficability, altitude effects, and local trail conditions.`,
+            sigint: `Assess terrain-induced radio/GPS shadows across valleys, dense canopy, or urban canyons.`,
+            ground: `Seize or dominate Key Terrain overlooking Avenues of Approach while using Cover/Concealment to mask movement.`,
+            confirmCriterion: `Critical OCOKA key terrain or weather/altitude/water hazard governs movement and fire lanes.`,
+            negateCriterion: `Terrain and weather impose minimal restriction on friendly maneuver or fire support.`
+          }
+        },
+        {
+          id: 'MG-25',
+          section: 'SECTION E // INTERNAL SECURITY, COUNTER-INTELLIGENCE, LOGISTICS, TERRAIN/OCOKA & DECEPTION',
+          category: 'E5 // DECEPTION, FEINTS, BAIT & INFORMATION OPERATIONS',
+          fiveD: '5D: DETER / DETECT',
+          reverse5D: 'REV-5D: FEINTS / DECOYS / STAGED INCIDENTS / INFO OPS',
+          bos: 'BOS: INTELLIGENCE / COMMAND & CONTROL',
+          triggers: ['SEC-E: DECEPTION & INFO OPS', `TACTICS: ${tacticNames}`, `COUNT: ${countStr}`],
+          question: `Concerning ${subj} ${locStr}: what enemy deception plans—feints, false tracks, staged incidents, decoy movements, or false narratives/rumors—could mislead SF or draw friendly forces into an ambush or away from the real objective?`,
+          rationale: 'Counters enemy feints, false tracks, staged incidents, decoys, and information-warfare rumors.',
+          baseUrgency: 94,
+          ecoaWeights: { primary: 20, logistics: 14, deception: 48, overwatch: 20 },
+          isr: {
+            imint: `Verify whether tracks, footprints, or heat signatures around ${locStr} match genuine tactical loads or staged decoys.`,
+            humint: `Cross-check local rumors and narratives against independent sources to filter enemy disinformation.`,
+            sigint: `Check whether observed radio traffic is scripted/repetitive bait designed to mask a silent main effort.`,
+            ground: `Refuse to commit main reserves on single-source cues; verify secondary axes before altering main plan.`,
+            confirmCriterion: `Inconsistent tracks, staged incident cues, or parallel main-effort indicators expose deception.`,
+            negateCriterion: `Multi-discipline intelligence confirms genuine, unscripted enemy activity.`
+          }
+        }
+      ];
+    }
+
+    /**
+     * Renders real-time token highlighting in Stage 1 as the user types.
+     */
+    function renderLiveTokenPreview() {
+      const inputEl = document.getElementById('queryInput');
+      const container = document.getElementById('liveTokenHighlightContainer');
+      const badge = document.getElementById('tokenCountBadge');
+      if (!inputEl || !container || !badge) return;
+
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        container.innerHTML = '<span class="text-xs text-slate-500">Type a query above to inspect parsed tokens...</span>';
+        badge.textContent = '0 tokens mapped';
+        return;
+      }
+
+      const sem = analyzeQueryTokens(raw);
+      const meaningful = sem.highlightedTokens.filter(t => t.role !== 'CONTEXT');
+      badge.textContent = `${meaningful.length} tactical tokens / ${sem.domains.length} domain tags / ${sem.states.length} state tags`;
+
+      if (sem.highlightedTokens.length === 0) {
+        container.innerHTML = '<span class="text-xs text-slate-500">No tokens detected.</span>';
+        return;
+      }
+
+      container.innerHTML = sem.highlightedTokens.slice(0, 28).map(item => `
+        <span class="inline-flex items-center gap-1 rounded-md border ${item.badgeClass} px-2 py-0.5 font-mono text-[11px]">
+          <span class="font-bold">${escapeHtml(item.token)}</span>
+          <span class="text-[9px] opacity-80">${item.role}</span>
+        </span>
+      `).join('');
+    }
+
+    /**
+     * Renders the semantic token strip inside the persistent active banner (Steps 2-5).
+     */
+    function renderBannerTokenHighlight() {
+      const el = document.getElementById('bannerTokenHighlight');
+      const sem = appState.semantics;
+      if (!sem) return;
+
+      const pills = [];
+      sem.states.forEach(s => pills.push(`<span class="rounded border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">${escapeHtml(s.label)}</span>`));
+      sem.tactics.forEach(t => pills.push(`<span class="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">${escapeHtml(t.label)}</span>`));
+      sem.domains.forEach(d => pills.push(`<span class="rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-300">${escapeHtml(d.label)}</span>`));
+      sem.actors.forEach(a => pills.push(`<span class="rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">ACTOR: ${escapeHtml(a.toUpperCase())}</span>`));
+      sem.equipment.forEach(e => pills.push(`<span class="rounded border border-purple-500/40 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300">GEAR: ${escapeHtml(e.toUpperCase())}</span>`));
+
+      if (pills.length === 0) {
+        pills.push(`<span class="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">FREE-TEXT SEMANTIC MODE: "${escapeHtml(sem.raw)}"</span>`);
+      }
+
+      el.innerHTML = `<span class="font-mono text-[10px] uppercase text-slate-400 mr-1">TRIGGERS:</span>` + pills.join('');
+    }
+
+    /**
+     * Helper to return a domain-specific physical/environmental clause tailored
+     * to whichever domain/terrain tokens appear in the query.
+     */
+    function getDomainConstraintClause(sem) {
+      const keys = sem.domains.map(d => d.key);
+      const clauses = [];
+      if (keys.includes('maritime')) clauses.push('sea state, swell, tide/littoral shoals, AIS/radar blind spots, and offshore mother-vessel/creek approaches');
+      if (keys.includes('uav') || keys.includes('drone')) clauses.push('low-altitude airspace, RF/GNSS control links, launch/recovery radius, and C-UAS sensor/engagement arcs');
+      if (keys.includes('aerial')) clauses.push('flight corridor, altitude/terrain masking, IFF/airspace clearance, and air-defense reaction timelines');
+      if (keys.includes('riverine')) clauses.push('river current/depth, near/far landing banks, islands/reeds, bridges/ferries, and cross-river escape paths');
+      if (keys.includes('mountainous')) clauses.push('high mountain passes/saddles, dominating heights, steep dead-ground chutes, altitude/weather limits, and comms shadows');
+      if (keys.includes('hilly')) clauses.push('hill spurs, re-entrants, commanding knolls, slope cover, and road/valley observation lines');
+      if (keys.includes('village')) clauses.push('settlement lanes, outbuildings/orchards, local ration/shelter/facilitator links, and civilian safety');
+      if (keys.includes('plain')) clauses.push('open sightlines, irrigation bunds/canals, road/rail corridors, vehicle mobility, and limited cover');
+      if (keys.includes('urban')) clauses.push('multi-story structures, rooftops/alleys/subterranean access, civilian/hostage risk, and VBIED/booby-trap choke points');
+      if (keys.includes('ground') && clauses.length === 0) clauses.push('ground avenues of approach, cover/concealment, dead ground, and road/trail choke points');
+
+      if (clauses.length === 0) {
+        return `the immediate operating environment around "${sem.raw}"`;
+      }
+      return clauses.join(' + ');
+    }
+
+    /**
+     * Optional live LLM call using KM_DOCTRINE_IG1_SYSTEM_PROMPT.
+     * Falls back cleanly to compositional semantic synthesis if disabled or unreachable.
+     */
+    async function tryLiveLlmGapExpansion(sem) {
+      const enabled = document.getElementById('useLlmToggle').checked;
+      if (!enabled) return null;
+
+      const endpoint = (document.getElementById('llmEndpointInput').value || '').trim();
+      const model = (document.getElementById('llmModelInput').value || '').trim();
+      const apiKey = (document.getElementById('llmApiKeyInput').value || 'ollama').trim();
+      if (!endpoint || !model) return null;
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model,
+            temperature: 0.25,
+            messages: [
+              { role: 'system', content: KM_DOCTRINE_IG1_SYSTEM_PROMPT },
+              {
+                role: 'user',
+                content: `Query: "${sem.raw}". Domains: ${sem.domains.map(d => d.label).join(', ') || 'GENERAL'}. States: ${sem.states.map(s => s.label).join(', ') || 'NONE'}. Tactics: ${sem.tactics.map(t => t.label).join(', ') || 'NONE'}. Return JSON {"gaps":[{"id":"...","category":"...","question":"...","rationale":"..."}]}`
+              }
+            ]
+          })
+        });
+
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const content = data?.choices?.[0]?.message?.content || '';
+        const cleaned = content.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed.gaps) || parsed.gaps.length === 0) {
+          throw new Error('Invalid gaps array');
+        }
+
+        const baseComposed = synthesizeDynamicSemanticGaps(sem);
+        return parsed.gaps.slice(0, 20).map((item, idx) => {
+          const fallback = baseComposed[idx % baseComposed.length];
+          return {
+            ...fallback,
+            id: item.id || `LLM-${String(idx + 1).padStart(2, '0')}`,
+            category: (item.category || fallback.category).toUpperCase(),
+            question: item.question || fallback.question,
+            rationale: item.rationale || fallback.rationale,
+            triggers: ['LIVE LLM SYNTHESIS', `QUERY: "${sem.raw}"`, ...fallback.triggers.slice(0, 2)],
+            status: 'unknown',
+            groundNote: ''
+          };
+        });
+      } catch (err) {
+        console.warn('KM_Doctrine_IG1 LLM fallback to semantic compositor:', err.message);
+        return null;
+      }
+    }
+
+    /**
+     * Step 1 -> Step 2 handler: analyzes tokens and composes query-specific gaps.
+     */
+    async function generateIntelligenceGaps() {
+      const textarea = document.getElementById('queryInput');
+      const raw = textarea.value.trim();
+
+      if (!raw) {
+        document.getElementById('step1Warning').classList.remove('hidden');
+        showToast('Enter an observation, report, or keyword first.', 'error');
+        return;
+      }
+
+      document.getElementById('step1Warning').classList.add('hidden');
+      const sem = analyzeQueryTokens(raw);
+      appState.rawQuery = raw;
+      appState.semantics = sem;
+
+      const llmGaps = await tryLiveLlmGapExpansion(sem);
+      if (llmGaps) {
+        appState.gaps = llmGaps;
+        appState.engineSource = 'LIVE_LLM_KM_DOCTRINE_IG1';
+      } else {
+        appState.gaps = synthesizeDynamicSemanticGaps(sem).map(g => ({
+          ...g,
+          status: 'unknown',
+          groundNote: ''
+        }));
+        appState.engineSource = 'SEMANTIC_COMPOSITOR_IG1';
+      }
+
+      appState.prioritizedPirs = [];
+      appState.ecoaResults = [];
+      appState.maxUnlockedStep = Math.max(appState.maxUnlockedStep, 2);
+
+      renderActiveQueryStrip();
+      renderStep2Gaps();
+      jumpToStep(2);
+      showToast(`Composed ${appState.gaps.length} semantic gaps from "${raw}".`, 'success');
+    }
+
+    function renderActiveQueryStrip() {
+      const strip = document.getElementById('activeQueryStrip');
+      const textEl = document.getElementById('activeQueryText');
+      const tagsEl = document.getElementById('extractedTagsContainer');
+      const sem = appState.semantics;
+
+      strip.classList.remove('hidden');
+      textEl.textContent = `"${appState.rawQuery}"`;
+
+      const domainStr = sem.domains.length > 0 ? sem.domains.map(d => d.label.replace(/^DOMAIN:\s*|^TERRAIN:\s*/, '')).join(' + ') : 'GENERAL / MULTI-DOMAIN';
+      const stateStr = sem.states.length > 0 ? sem.states.map(s => s.label).join(', ') : 'OBSERVATION / EVENT';
+
+      const summaryTags = [
+        `CONTEXT: ${domainStr}`,
+        `STATE: ${stateStr}`,
+        `GAPS: ${appState.gaps.length} COMPOSED`
+      ];
+
+      tagsEl.innerHTML = summaryTags.map(t =>
+        `<span class="rounded border border-slate-700 bg-tac-card px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-300">${escapeHtml(t)}</span>`
+      ).join('');
+
+      renderBannerTokenHighlight();
+    }
+
+    /**
+     * Renders Step 2 gap cards including token-derivation tags and rationale.
+     */
+    function renderStep2Gaps() {
+      const container = document.getElementById('gapListContainer');
+      container.innerHTML = appState.gaps.map((gap, idx) => {
+        const isConfirmed = gap.status === 'confirmed';
+        const isRuledOut = gap.status === 'ruled_out';
+        const isUnknown = gap.status === 'unknown';
+
+        const cardBorder = isConfirmed
+          ? 'border-emerald-500/60 bg-emerald-950/15'
+          : isRuledOut
+          ? 'border-rose-500/30 bg-tac-panel/50 opacity-75'
+          : 'border-tac-border bg-tac-panel';
+
+        const triggerBadges = (gap.triggers || []).map(tr =>
+          `<span class="rounded border border-cyan-500/25 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">${escapeHtml(tr)}</span>`
+        ).join('');
+
+        const doctrineBadges = [
+          gap.section ? `<span class="rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-300">${escapeHtml(gap.section)}</span>` : '',
+          gap.fiveD ? `<span class="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">${escapeHtml(gap.fiveD)}</span>` : '',
+          gap.reverse5D ? `<span class="rounded border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">${escapeHtml(gap.reverse5D)}</span>` : '',
+          gap.bos ? `<span class="rounded border border-purple-500/40 bg-purple-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-purple-300">${escapeHtml(gap.bos)}</span>` : ''
+        ].filter(Boolean).join('');
+
+        return `
+          <div class="rounded-2xl border ${cardBorder} p-4 sm:p-5 transition-all shadow-md">
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs font-bold text-amber-400">${gap.id}</span>
+                  <span class="rounded border border-slate-700 bg-tac-card px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-300">${gap.category}</span>
+                  ${doctrineBadges}
+                  ${isConfirmed ? '<span class="rounded bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">CONFIRMED ON GROUND</span>' : ''}
+                  ${isRuledOut ? '<span class="rounded bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">RULED OUT (WILL PRUNE)</span>' : ''}
+                </div>
+                <p class="text-sm sm:text-base font-semibold text-white leading-snug mb-1.5">${escapeHtml(gap.question)}</p>
+                <p class="text-xs text-slate-400 leading-relaxed mb-2"><span class="font-semibold text-slate-300">Missing Gap Rationale:</span> ${escapeHtml(gap.rationale)}</p>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-mono text-[10px] uppercase text-slate-500">Triggered by:</span>
+                  ${triggerBadges}
+                </div>
+              </div>
+
+              <!-- Ground-Truth Triage Controls -->
+              <div class="lg:w-96 shrink-0 flex flex-col gap-2.5">
+                <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Ground truth status for ${gap.id}">
+                  <button
+                    type="button"
+                    onclick="setGapStatus(${idx}, 'confirmed')"
+                    class="rounded-lg border px-2 py-2 text-xs font-bold transition ${
+                      isConfirmed
+                        ? 'border-emerald-400 bg-emerald-500 text-slate-950 shadow-sm'
+                        : 'border-slate-700 bg-tac-card text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300'
+                    }"
+                  >
+                    Confirmed
+                  </button>
+                  <button
+                    type="button"
+                    onclick="setGapStatus(${idx}, 'unknown')"
+                    class="rounded-lg border px-2 py-2 text-xs font-bold transition ${
+                      isUnknown
+                        ? 'border-amber-400 bg-amber-500 text-slate-950 shadow-sm'
+                        : 'border-slate-700 bg-tac-card text-slate-300 hover:border-amber-500/50 hover:text-amber-300'
+                    }"
+                  >
+                    Unknown
+                  </button>
+                  <button
+                    type="button"
+                    onclick="setGapStatus(${idx}, 'ruled_out')"
+                    class="rounded-lg border px-2 py-2 text-xs font-bold transition ${
+                      isRuledOut
+                        ? 'border-rose-400 bg-rose-500 text-white shadow-sm'
+                        : 'border-slate-700 bg-tac-card text-slate-300 hover:border-rose-500/50 hover:text-rose-300'
+                    }"
+                  >
+                    Ruled Out
+                  </button>
+                </div>
+
+                <input
+                  type="text"
+                  value="${escapeAttr(gap.groundNote)}"
+                  oninput="setGapNote(${idx}, this.value)"
+                  placeholder="Enter ground observation or note for this gap..."
+                  class="w-full rounded-lg border border-slate-700 bg-tac-bg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateTriageCounters();
+    }
+
+    function setGapStatus(index, status) {
+      appState.gaps[index].status = status;
+      renderStep2Gaps();
+    }
+
+    function setGapNote(index, note) {
+      appState.gaps[index].groundNote = note;
+    }
+
+    function updateTriageCounters() {
+      const confirmed = appState.gaps.filter(g => g.status === 'confirmed').length;
+      const unknown = appState.gaps.filter(g => g.status === 'unknown').length;
+      const ruledOut = appState.gaps.filter(g => g.status === 'ruled_out').length;
+
+      document.getElementById('countConfirmed').textContent = `Confirmed: ${confirmed}`;
+      document.getElementById('countUnknown').textContent = `Unknown: ${unknown}`;
+      document.getElementById('countRuledOut').textContent = `Ruled Out: ${ruledOut}`;
+    }
+
+    function applySampleTriage(mode) {
+      appState.gaps.forEach(g => {
+        g.status = 'unknown';
+        g.groundNote = '';
+      });
+
+      if (mode === 'confirm_top') {
+        if (appState.gaps[0]) {
+          appState.gaps[0].status = 'confirmed';
+          appState.gaps[0].groundNote = 'Initial event/state corroborated by spotter/sensor.';
+        }
+        if (appState.gaps[1]) {
+          appState.gaps[1].status = 'confirmed';
+          appState.gaps[1].groundNote = 'Secondary/ambush/IED/overwatch hazard requires caution.';
+        }
+        if (appState.gaps[2]) {
+          appState.gaps[2].status = 'confirmed';
+          appState.gaps[2].groundNote = 'Gear/loadout/missing-equipment check active.';
+        }
+        if (appState.gaps[3]) {
+          appState.gaps[3].status = 'ruled_out';
+          appState.gaps[3].groundNote = 'No diversionary movement spotted on adjacent axis yet.';
+        }
+        showToast('Confirmed top 3 gaps and ruled out #4.', 'success');
+      } else if (mode === 'deception_trap') {
+        if (appState.gaps[3]) {
+          appState.gaps[3].status = 'confirmed';
+          appState.gaps[3].groundNote = 'Possible feint/deception/split-element pattern observed.';
+        }
+        if (appState.gaps[1]) {
+          appState.gaps[1].status = 'confirmed';
+          appState.gaps[1].groundNote = 'Choke-point/secondary hazard unverified.';
+        }
+        if (appState.gaps[9]) {
+          appState.gaps[9].status = 'confirmed';
+          appState.gaps[9].groundNote = 'Civilians/non-combatants near sector; strict PID required.';
+        }
+        showToast('Simulated deception, choke-point & civilian-PID triage.', 'warning');
+      }
+
+      renderStep2Gaps();
+    }
+
+    function clearTriage() {
+      appState.gaps.forEach(g => {
+        g.status = 'unknown';
+        g.groundNote = '';
+      });
+      renderStep2Gaps();
+      showToast('Reset all gaps to Unknown.', 'success');
+    }
+
+    /**
+     * Step 2 -> Step 3: Filters out Ruled Out gaps and ranks Top-8 PIRs.
+     */
+    function refineAndPrioritizeGaps() {
+      const active = appState.gaps.filter(g => g.status !== 'ruled_out');
+      const ruledOutCount = appState.gaps.length - active.length;
+
+      const scored = active.map(g => {
+        let score = g.baseUrgency;
+        if (g.status === 'confirmed') score += 25;
+        if (g.groundNote && g.groundNote.trim().length > 0) score += 6;
+        return { ...g, computedScore: score };
+      });
+
+      scored.sort((a, b) => b.computedScore - a.computedScore);
+      appState.prioritizedPirs = scored.slice(0, 8);
+      appState.maxUnlockedStep = Math.max(appState.maxUnlockedStep, 3);
+
+      renderStep3Pirs(ruledOutCount, active.length);
+      jumpToStep(3);
+      showToast(`Pruned ${ruledOutCount} ruled-out gaps -> Top ${appState.prioritizedPirs.length} PIRs ranked.`, 'success');
+    }
+
+    function renderStep3Pirs(ruledOutCount = null, activeCount = null) {
+      const container = document.getElementById('pirListContainer');
+      const badge = document.getElementById('prunedSummaryBadge');
+
+      const actualRuledOut = ruledOutCount !== null
+        ? ruledOutCount
+        : appState.gaps.filter(g => g.status === 'ruled_out').length;
+      const actualActive = activeCount !== null
+        ? activeCount
+        : appState.gaps.filter(g => g.status !== 'ruled_out').length;
+
+      badge.textContent = `PRUNED: ${actualRuledOut} RULED OUT // ACTIVE: ${actualActive} -> TOP ${appState.prioritizedPirs.length} PIRs`;
+
+      if (appState.prioritizedPirs.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-6 text-center">
+            <p class="text-sm font-semibold text-amber-200">All gaps were marked "Ruled Out". Return to Step 2 and keep at least one gap as Confirmed or Unknown.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.prioritizedPirs.map((pir, idx) => {
+        const rankNum = String(idx + 1).padStart(2, '0');
+        const urgencyLabel = idx < 3 ? 'CRITICAL' : idx < 6 ? 'HIGH' : 'MEDIUM';
+        const urgencyClasses = idx < 3
+          ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+          : idx < 6
+          ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+          : 'border-cyan-500/40 bg-cyan-500/15 text-cyan-300';
+
+        const statusBadge = pir.status === 'confirmed'
+          ? '<span class="rounded bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300 border border-emerald-500/30">CONFIRMED FACTOR</span>'
+          : '<span class="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300 border border-amber-500/30">UNVERIFIED GAP</span>';
+
+        return `
+          <div class="rounded-2xl border border-tac-border bg-tac-panel p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5 min-w-0">
+              <div class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-amber-500/40 bg-amber-500/10 font-mono">
+                <span class="text-[9px] font-bold text-amber-400">PIR</span>
+                <span class="text-sm font-extrabold text-white">${rankNum}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="rounded border ${urgencyClasses} px-2 py-0.5 font-mono text-[10px] font-bold">${urgencyLabel}</span>
+                  ${statusBadge}
+                  <span class="font-mono text-[11px] text-slate-400">${pir.id} // ${pir.category}</span>
+                </div>
+                <p class="text-sm sm:text-base font-semibold text-white leading-snug">${escapeHtml(pir.question)}</p>
+                ${pir.groundNote ? `<p class="mt-1.5 rounded-lg border border-slate-800 bg-tac-bg px-3 py-1.5 font-mono text-xs text-emerald-300">Ground Note: ${escapeHtml(pir.groundNote)}</p>` : ''}
+              </div>
+            </div>
+
+            <div class="flex sm:flex-col items-center justify-end gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="movePir(${idx}, -1)"
+                ${idx === 0 ? 'disabled' : ''}
+                class="rounded-lg border border-slate-700 bg-tac-card px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:border-amber-500/50 hover:text-amber-300 disabled:opacity-30 disabled:pointer-events-none transition"
+              >
+                &uarr; Up
+              </button>
+              <button
+                type="button"
+                onclick="movePir(${idx}, 1)"
+                ${idx === appState.prioritizedPirs.length - 1 ? 'disabled' : ''}
+                class="rounded-lg border border-slate-700 bg-tac-card px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:border-amber-500/50 hover:text-amber-300 disabled:opacity-30 disabled:pointer-events-none transition"
+              >
+                &darr; Down
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function movePir(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= appState.prioritizedPirs.length) return;
+      const temp = appState.prioritizedPirs[index];
+      appState.prioritizedPirs[index] = appState.prioritizedPirs[target];
+      appState.prioritizedPirs[target] = temp;
+      renderStep3Pirs();
+    }
+
+    /**
+     * Step 3 -> Step 4: Generates query-specific ISR collection & force action matrix.
+     */
+    function generateIsrMatrix() {
+      if (appState.prioritizedPirs.length === 0) {
+        showToast('At least one active PIR is required to assign ISR assets.', 'error');
+        return;
+      }
+      appState.maxUnlockedStep = Math.max(appState.maxUnlockedStep, 4);
+      renderStep4Isr();
+      jumpToStep(4);
+      showToast('ISR Asset & Collection Matrix generated for Top PIRs.', 'success');
+    }
+
+    function renderStep4Isr() {
+      const summaryStrip = document.getElementById('assetSummaryStrip');
+      const container = document.getElementById('isrMatrixContainer');
+      const sem = appState.semantics;
+      const domLabel = sem.domains.length > 0
+        ? sem.domains.map(d => d.label.replace(/^DOMAIN:\s*|^TERRAIN:\s*/, '')).join(' + ')
+        : 'QUERY-BOUND';
+
+      summaryStrip.innerHTML = `
+        <div class="rounded-xl border border-cyan-500/30 bg-tac-panel p-3.5">
+          <div class="font-mono text-[11px] font-bold text-cyan-400">IMINT / SENSORS</div>
+          <div class="text-xs text-slate-300 mt-1">${escapeHtml(domLabel)} EO/IR, UAV &amp; Observation</div>
+        </div>
+        <div class="rounded-xl border border-amber-500/30 bg-tac-panel p-3.5">
+          <div class="font-mono text-[11px] font-bold text-amber-400">HUMINT / SOURCES</div>
+          <div class="text-xs text-slate-300 mt-1">Spotters, Guides, Locals &amp; Sector Reports</div>
+        </div>
+        <div class="rounded-xl border border-purple-500/30 bg-tac-panel p-3.5">
+          <div class="font-mono text-[11px] font-bold text-purple-400">SIGINT / EW / FORENSICS</div>
+          <div class="text-xs text-slate-300 mt-1">RF/DF, Spectrum, EOD &amp; Scene/Track Analysis</div>
+        </div>
+        <div class="rounded-xl border border-emerald-500/30 bg-tac-panel p-3.5">
+          <div class="font-mono text-[11px] font-bold text-emerald-400">TACTICAL / OPERATIONAL</div>
+          <div class="text-xs text-slate-300 mt-1">Overwatch, Blocking, Protection &amp; Reserve</div>
+        </div>
+      `;
+
+      container.innerHTML = appState.prioritizedPirs.map((pir, idx) => {
+        const rankNum = String(idx + 1).padStart(2, '0');
+        return `
+          <div class="rounded-2xl border border-tac-border bg-tac-panel p-5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800">
+              <div class="flex items-center gap-2.5">
+                <span class="rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 font-mono text-xs font-bold text-emerald-300">PIR-${rankNum}</span>
+                <span class="font-mono text-xs text-slate-400">${pir.category}</span>
+              </div>
+              <span class="font-mono text-[11px] text-slate-400">STATUS: <strong class="text-white uppercase">${pir.status.replace('_', ' ')}</strong></span>
+            </div>
+
+            <p class="text-sm sm:text-base font-bold text-white mb-4">${escapeHtml(pir.question)}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+              <div class="rounded-xl border border-cyan-500/25 bg-tac-bg/90 p-3.5">
+                <div class="font-mono text-[11px] font-bold text-cyan-400 mb-1">1. IMINT / SENSORS</div>
+                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(pir.isr.imint)}</p>
+              </div>
+              <div class="rounded-xl border border-amber-500/25 bg-tac-bg/90 p-3.5">
+                <div class="font-mono text-[11px] font-bold text-amber-400 mb-1">2. HUMINT / SOURCES</div>
+                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(pir.isr.humint)}</p>
+              </div>
+              <div class="rounded-xl border border-purple-500/25 bg-tac-bg/90 p-3.5">
+                <div class="font-mono text-[11px] font-bold text-purple-400 mb-1">3. SIGINT / EW / FORENSICS</div>
+                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(pir.isr.sigint)}</p>
+              </div>
+              <div class="rounded-xl border border-emerald-500/25 bg-tac-bg/90 p-3.5">
+                <div class="font-mono text-[11px] font-bold text-emerald-400 mb-1">4. TACTICAL / OPERATIONAL POSTURE</div>
+                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(pir.isr.ground)}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+              <div class="rounded-lg bg-emerald-950/30 border border-emerald-500/30 px-3 py-2 text-xs">
+                <span class="font-mono font-bold text-emerald-400">CONFIRMS IF:</span>
+                <span class="text-slate-200 ml-1">${escapeHtml(pir.isr.confirmCriterion)}</span>
+              </div>
+              <div class="rounded-lg bg-rose-950/30 border border-rose-500/30 px-3 py-2 text-xs">
+                <span class="font-mono font-bold text-rose-400">NEGATES IF:</span>
+                <span class="text-slate-200 ml-1">${escapeHtml(pir.isr.negateCriterion)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Step 4 -> Step 5: Dynamically synthesizes competing ECOAs and tactical/operational
+     * options directly from the query's semantics and ground-truth triage.
+     */
+    function runEcoaWargame() {
+      const sem = appState.semantics;
+      const envClause = getDomainConstraintClause(sem);
+      const q = sem.raw;
+      const hasCasualty = sem.states.some(s => s.key.startsWith('casualty_'));
+      const hasIedOrAmbush = sem.states.some(s => s.key === 'ied_explosive' || s.key === 'ambush_threat');
+
+      const scores = { primary: 35, logistics: 30, deception: 30, overwatch: 28 };
+      appState.gaps.forEach(g => {
+        if (g.status === 'confirmed') {
+          scores.primary += (g.ecoaWeights.primary || 20) * 1.4;
+          scores.logistics += (g.ecoaWeights.logistics || 20) * 1.4;
+          scores.deception += (g.ecoaWeights.deception || 20) * 1.4;
+          scores.overwatch += (g.ecoaWeights.overwatch || 20) * 1.4;
+        } else if (g.status === 'ruled_out') {
+          scores.primary = Math.max(5, scores.primary - (g.ecoaWeights.primary || 20) * 0.9);
+          scores.logistics = Math.max(5, scores.logistics - (g.ecoaWeights.logistics || 20) * 0.9);
+          scores.deception = Math.max(5, scores.deception - (g.ecoaWeights.deception || 20) * 0.9);
+          scores.overwatch = Math.max(5, scores.overwatch - (g.ecoaWeights.overwatch || 20) * 0.9);
+        } else {
+          scores.primary += (g.ecoaWeights.primary || 20) * 0.35;
+          scores.logistics += (g.ecoaWeights.logistics || 20) * 0.35;
+          scores.deception += (g.ecoaWeights.deception || 20) * 0.35;
+          scores.overwatch += (g.ecoaWeights.overwatch || 20) * 0.35;
+        }
+      });
+
+      const total = scores.primary + scores.logistics + scores.deception + scores.overwatch;
+      const p1 = Math.round((scores.primary / total) * 100);
+      const p2 = Math.round((scores.logistics / total) * 100);
+      const p3 = Math.round((scores.deception / total) * 100);
+      const p4 = Math.max(1, 100 - (p1 + p2 + p3));
+
+      const ecoas = [
+        {
+          key: 'primary',
+          code: 'ECOA-1',
+          title: hasCasualty
+            ? `Aftermath of Prior Action / Active Hazard Around "${q}"`
+            : hasIedOrAmbush
+            ? `Choke-Point / IED / Ambush Execution Along "${q}"`
+            : `Primary Tactical / Operational Objective Tied to "${q}"`,
+          probability: p1,
+          lethality: 'HIGH OPERATIONAL RISK',
+          isDangerous: true,
+          summary: `Assesses ${sem.subjectSummary} executing or resulting from the primary event in "${q}" across ${envClause}.`,
+          wargameSequence: [
+            `Phase 1 (Trigger / Initial Condition): Situation develops around "${q}" under current environmental conditions.`,
+            `Phase 2 (Exploitation / Exposure): Friendly or opposing elements interact with key terrain, routes, or payloads.`,
+            `Phase 3 (Outcome): Objective achieved, contested, or followed by rapid displacement/exfiltration.`
+          ],
+          counterAction: `Establish standoff/overwatch, protect vulnerable axes/nodes, and verify with multi-source ISR before close commitment.`
+        },
+        {
+          key: 'deception',
+          code: 'ECOA-2',
+          title: `Deception, Bait, Secondary Trap or Feint Linked to "${q}"`,
+          probability: p3,
+          lethality: 'HIGH SURPRISE / TRAP RISK',
+          isDangerous: true,
+          summary: `Tests whether "${q}" is bait, a secondary/booby-trap/overwatch setup, a feint, or a split-element move designed to draw forces off-balance.`,
+          wargameSequence: [
+            `Phase 1 (Signature / Bait): Sighting or incident around "${q}" attracts attention or reaction movement.`,
+            `Phase 2 (Fix / Distraction): Forces commit or expose flanks/routes along predictable lines.`,
+            `Phase 3 (Secondary Strike / Egress): Secondary threat/IED/overwatch acts or main element slips away.`
+          ],
+          counterAction: `Keep reserve, avoid linear/predictable pursuit, sweep flanks/approaches with ISR/EOD, and maintain strict PID.`
+        },
+        {
+          key: 'logistics',
+          code: 'ECOA-3',
+          title: `Sustainment, Gear/Cache Recovery, Resupply or Egress Axis`,
+          probability: p2,
+          lethality: 'MODERATE-HIGH RISK',
+          isDangerous: false,
+          summary: `Focuses on equipment/weapons/cargo movement, cache/shelter/supply links, or exfiltration/withdrawal routes connected to "${q}".`,
+          wargameSequence: [
+            `Phase 1 (Access / Retrieval): Element moves to/from cache, shelter, transport, or recovery point.`,
+            `Phase 2 (Transfer / Egress): Gear/personnel move along covered or low-signature corridor.`,
+            `Phase 3 (Consolidation): Element disperses, hides, or links with external support.`
+          ],
+          counterAction: `Cover likely approaches and egress axes, trace tracks/signals/sources, and secure missing gear/routes.`
+        },
+        {
+          key: 'overwatch',
+          code: 'ECOA-4',
+          title: `Reconnaissance, Observation or Posture-Probing Activity`,
+          probability: p4,
+          lethality: 'MODERATE RISK',
+          isDangerous: false,
+          summary: `Evaluates whether "${q}" reflects reconnaissance, observation, or probing of friendly routines, defenses, or routes in ${envClause}.`,
+          wargameSequence: [
+            `Phase 1 (Insertion / Loiter): Observer/platform takes position in ${envClause}.`,
+            `Phase 2 (Collection): Monitors schedules, routes, sensors, or reactions.`,
+            `Phase 3 (Report / Cue): Passes intelligence to inform subsequent action.`
+          ],
+          counterAction: `Deny easy observation via cover/CAM/EMCON, vary timings, and locate/neutralize observation or launch vectors.`
+        }
+      ].sort((a, b) => b.probability - a.probability);
+
+      appState.ecoaResults = ecoas;
+      appState.maxUnlockedStep = Math.max(appState.maxUnlockedStep, 5);
+
+      renderStep5Wargame();
+      jumpToStep(5);
+      showToast('ECOA Wargame & Tactical/Operational Options generated.', 'success');
+    }
+
+    function renderStep5Wargame() {
+      const ecoas = appState.ecoaResults;
+      const mlcoa = ecoas[0];
+      const mdcoa = ecoas.find(e => e.isDangerous) || ecoas[0];
+      const sem = appState.semantics;
+
+      document.getElementById('wargameCallouts').innerHTML = `
+        <div class="rounded-2xl border border-amber-500/40 bg-tac-panel p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="rounded bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-300">MOST LIKELY COA (MLCOA)</span>
+            <span class="font-mono text-lg font-extrabold text-amber-400">${mlcoa.probability}%</span>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1.5">${mlcoa.code}: ${escapeHtml(mlcoa.title)}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(mlcoa.summary)}</p>
+        </div>
+
+        <div class="rounded-2xl border border-rose-500/40 bg-tac-panel p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="rounded bg-rose-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-rose-300">MOST DANGEROUS COA (MDCOA)</span>
+            <span class="font-mono text-lg font-extrabold text-rose-400">${mdcoa.probability}%</span>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1.5">${mdcoa.code}: ${escapeHtml(mdcoa.title)}</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(mdcoa.counterAction)}</p>
+        </div>
+
+        <div class="rounded-2xl border border-cyan-500/40 bg-tac-panel p-5 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="rounded bg-cyan-500/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-cyan-300">SEMANTIC ANTI-BIAS CHECK</span>
+            <span class="font-mono text-xs font-bold text-cyan-400">${appState.gaps.length || 25} GAPS</span>
+          </div>
+          <h3 class="text-base font-bold text-white mb-1.5">Query-Bound Force &amp; Risk Control</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Grounded directly in "${escapeHtml(appState.rawQuery)}"—test secondary/deception indicators and protect vulnerable axes before full force commitment.
+          </p>
+        </div>
+      `;
+
+      document.getElementById('ecoaCardsContainer').innerHTML = ecoas.map((ecoa, idx) => {
+        const isTop = idx === 0;
+        const barColor = idx === 0 ? 'bg-amber-500' : ecoa.isDangerous ? 'bg-rose-500' : 'bg-cyan-500';
+        return `
+          <div class="rounded-2xl border ${isTop ? 'border-amber-500/50' : 'border-tac-border'} bg-tac-panel p-5 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded bg-slate-800 px-2.5 py-1 font-mono text-xs font-bold text-white">${ecoa.code}</span>
+                <h4 class="text-base sm:text-lg font-bold text-white">${escapeHtml(ecoa.title)}</h4>
+                ${isTop ? '<span class="rounded bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300">PRIMARY MLCOA</span>' : ''}
+                ${ecoa.isDangerous ? '<span class="rounded bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">HIGH RISK / MDCOA</span>' : ''}
+              </div>
+              <div class="font-mono text-sm font-extrabold text-white">
+                Probability Weight: <span class="text-amber-400">${ecoa.probability}%</span>
+              </div>
+            </div>
+
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${ecoa.probability}%"></div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">${escapeHtml(ecoa.summary)}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mb-4">
+              ${ecoa.wargameSequence.map(phase => `
+                <div class="rounded-xl border border-slate-800 bg-tac-bg p-3 text-xs text-slate-300 leading-relaxed">
+                  ${escapeHtml(phase)}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 text-xs">
+              <span class="font-mono font-bold text-emerald-400">RECOMMENDED COUNTER-ACTION:</span>
+              <span class="text-slate-200 ml-1">${escapeHtml(ecoa.counterAction)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('counterDispositionBox').innerHTML = `
+        <div class="flex items-center gap-2 mb-3">
+          <span class="rounded bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-300">TACTICAL &amp; OPERATIONAL OPTIONS</span>
+          <span class="font-mono text-xs text-slate-400">${escapeHtml(sem.subjectSummary.toUpperCase())}</span>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-4">Actionable Force Posture &amp; Operational Options</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+          <div class="rounded-xl border border-slate-800 bg-tac-bg p-4">
+            <div class="font-mono font-bold text-amber-400 mb-1.5">OPTION A // FIX, OBSERVE &amp; CUE</div>
+            <p class="text-slate-300 leading-relaxed">Maintain standoff observation and sensor/ISR tracking on "${escapeHtml(appState.rawQuery)}" to build a complete picture before close engagement.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-tac-bg p-4">
+            <div class="font-mono font-bold text-rose-400 mb-1.5">OPTION B // PROTECT, BLOCK &amp; EOD/ROP</div>
+            <p class="text-slate-300 leading-relaxed">Harden or hold exposed routes/nodes, clear/check for IEDs or ambush choke points, and cover likely egress/cutoff lines.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-tac-bg p-4">
+            <div class="font-mono font-bold text-cyan-400 mb-1.5">OPTION C // CIVILIAN &amp; PID CONTROL</div>
+            <p class="text-slate-300 leading-relaxed">Verify Positive Identification, separate or protect civilians/non-combatants, and enforce disciplined ROE and comms security.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-tac-bg p-4">
+            <div class="font-mono font-bold text-emerald-400 mb-1.5">OPTION D // RESERVE &amp; DECEPTION GUARD</div>
+            <p class="text-slate-300 leading-relaxed">Hold a responsive reserve for secondary/deception threats while executing deliberate maneuver or recovery once PIRs are answered.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function jumpToStep(stepNum) {
+      if (stepNum > appState.maxUnlockedStep) {
+        showToast(`Complete Stage ${appState.maxUnlockedStep} first to unlock Stage ${stepNum}.`, 'warning');
+        return;
+      }
+
+      appState.currentStep = stepNum;
+      for (let i = 1; i <= 5; i++) {
+        const sec = document.getElementById(`step${i}Section`);
+        const pill = document.getElementById(`navStep${i}`);
+        const numBadge = pill.querySelector('.step-num');
+
+        if (i === stepNum) {
+          sec.classList.remove('hidden');
+          pill.className = 'step-pill flex items-center gap-2 rounded-lg border border-amber-500 bg-amber-500/15 px-3 py-2 text-left text-white shadow-sm transition';
+          if (i === 5) pill.classList.add('col-span-2', 'sm:col-span-1');
+          numBadge.className = 'step-num flex h-5 w-5 shrink-0 items-center justify-center rounded bg-amber-500 font-mono text-xs font-bold text-slate-950';
+        } else if (i <= appState.maxUnlockedStep) {
+          sec.classList.add('hidden');
+          pill.className = 'step-pill flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-tac-card px-3 py-2 text-left text-slate-200 hover:border-emerald-400 transition';
+          if (i === 5) pill.classList.add('col-span-2', 'sm:col-span-1');
+          numBadge.className = 'step-num flex h-5 w-5 shrink-0 items-center justify-center rounded bg-emerald-500/20 font-mono text-xs font-bold text-emerald-400';
+        } else {
+          sec.classList.add('hidden');
+          pill.className = 'step-pill flex items-center gap-2 rounded-lg border border-slate-800 bg-tac-bg/60 px-3 py-2 text-left text-slate-500 cursor-not-allowed transition';
+          if (i === 5) pill.classList.add('col-span-2', 'sm:col-span-1');
+          numBadge.className = 'step-num flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-800 font-mono text-xs font-bold text-slate-500';
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildMarkdownReport() {
+      const currentInput = appState.rawQuery || document.getElementById('queryInput').value.trim() || 'No query entered';
+      const sem = appState.semantics || analyzeQueryTokens(currentInput);
+      const md = [];
+
+      md.push('# KM_Doctrine_IG1 — Compositional Semantic Intelligence Gap & ECOA Report');
+      md.push('');
+      md.push(`- **Engine:** \`${appState.engineSource}\``);
+      md.push(`- **Generated:** \`${new Date().toISOString()}\``);
+      md.push(`- **Initial Query / Spot Report:** ${currentInput}`);
+      md.push(`- **Parsed Summary:** ${sem.subjectSummary}`);
+      md.push(`- **Detected Domains/Terrain:** ${sem.domains.map(d => d.label).join(', ') || 'General'}`);
+      md.push(`- **Detected States/Tactics:** ${[...sem.states.map(s => s.label), ...sem.tactics.map(t => t.label)].join(', ') || 'None explicit'}`);
+      md.push('');
+
+      if (appState.gaps.length > 0) {
+        md.push('## 1. Composed Semantic Intelligence Gaps & Ground Triage');
+        md.push('');
+        md.push('| Gap ID | Doctrine Section | Category | Triage Status | Question | Ground Note |');
+        md.push('| :--- | :--- | :--- | :--- | :--- | :--- |');
+        appState.gaps.forEach(g => {
+          const cleanSec = (g.section || '—').replace(/\|/g, '\\|');
+          const cleanQ = g.question.replace(/\|/g, '\\|');
+          const cleanNote = (g.groundNote || '—').replace(/\|/g, '\\|');
+          md.push(`| **${g.id}** | ${cleanSec} | ${g.category} | \`${g.status.toUpperCase()}\` | ${cleanQ} | ${cleanNote} |`);
+        });
+        md.push('');
+      }
+
+      if (appState.prioritizedPirs.length > 0) {
+        md.push('## 2. Prioritized Top-8 PIRs & ISR Collection Matrix');
+        md.push('');
+        appState.prioritizedPirs.forEach((pir, idx) => {
+          const rank = String(idx + 1).padStart(2, '0');
+          md.push(`### PIR-${rank} (${pir.id}) — ${pir.category} [\`${pir.status.toUpperCase()}\`]`);
+          md.push(`- **Requirement:** ${pir.question}`);
+          md.push(`- **Gap Explanation:** ${pir.rationale}`);
+          if (pir.groundNote) md.push(`- **Ground Note:** ${pir.groundNote}`);
+          md.push(`- **IMINT / Sensors:** ${pir.isr.imint}`);
+          md.push(`- **HUMINT / Sources:** ${pir.isr.humint}`);
+          md.push(`- **SIGINT / EW / Forensics:** ${pir.isr.sigint}`);
+          md.push(`- **Tactical / Operational Posture:** ${pir.isr.ground}`);
+          md.push(`- **Confirms If:** ${pir.isr.confirmCriterion}`);
+          md.push(`- **Negates If:** ${pir.isr.negateCriterion}`);
+          md.push('');
+        });
+      }
+
+      if (appState.ecoaResults.length > 0) {
+        md.push('## 3. ECOA Wargaming & Tactical/Operational Options');
+        md.push('');
+        appState.ecoaResults.forEach((ecoa, idx) => {
+          const tags = [idx === 0 ? '**MLCOA**' : '', ecoa.isDangerous ? '**MDCOA / HIGH RISK**' : ''].filter(Boolean).join(' | ');
+          md.push(`### ${ecoa.code}: ${ecoa.title} (${ecoa.probability}%) ${tags}`);
+          md.push('');
+          md.push(ecoa.summary);
+          md.push('');
+          ecoa.wargameSequence.forEach(phase => md.push(`- ${phase}`));
+          md.push('');
+          md.push(`**Recommended Counter-Action:** ${ecoa.counterAction}`);
+          md.push('');
+        });
+      }
+
+      return md.join('\n');
+    }
+
+    function downloadMarkdownReport() {
+      const markdown = buildMarkdownReport();
+      const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'km_doctrine_ig1_analysis.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported km_doctrine_ig1_analysis.md', 'success');
+    }
+
+    function buildBriefText() {
+      if (!appState.rawQuery) {
+        return 'KM_Doctrine_IG1 — SEMANTIC INTELLIGENCE GAP & ECOA ENGINE\nNo active query generated yet.';
+      }
+      const lines = [];
+      lines.push('====================================================================');
+      lines.push('KM_Doctrine_IG1 — SEMANTIC INTELLIGENCE GAP & ECOA WARGAME BRIEF');
+      lines.push('====================================================================');
+      lines.push(`QUERY: ${appState.rawQuery}`);
+      lines.push(`PARSED SUMMARY: ${appState.semantics.subjectSummary}`);
+      lines.push('');
+
+      if (appState.prioritizedPirs.length > 0) {
+        lines.push('--- TOP PRIORITIZED INTELLIGENCE REQUIREMENTS (PIRs) ---');
+        appState.prioritizedPirs.forEach((pir, idx) => {
+          lines.push(`PIR-${String(idx + 1).padStart(2, '0')} [${pir.status.toUpperCase()}] (${pir.category}): ${pir.question}`);
+          if (pir.groundNote) lines.push(`   Ground Note: ${pir.groundNote}`);
+          lines.push(`   IMINT/Sensors: ${pir.isr.imint}`);
+          lines.push(`   HUMINT/Sources: ${pir.isr.humint}`);
+          lines.push(`   SIGINT/EW/Forensics: ${pir.isr.sigint}`);
+          lines.push(`   Tactical/Operational: ${pir.isr.ground}`);
+          lines.push('');
+        });
+      }
+
+      if (appState.ecoaResults.length > 0) {
+        lines.push('--- COMPETING ENEMY COURSES OF ACTION (ECOAs) ---');
+        appState.ecoaResults.forEach((ecoa, idx) => {
+          lines.push(`${ecoa.code} (${ecoa.probability}%)${idx === 0 ? ' [MLCOA]' : ''}${ecoa.isDangerous ? ' [MDCOA]' : ''}: ${ecoa.title}`);
+          lines.push(`   Summary: ${ecoa.summary}`);
+          lines.push(`   Counter-Action: ${ecoa.counterAction}`);
+          lines.push('');
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    function exportTacticalBrief() {
+      const text = buildBriefText();
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Tactical brief copied to clipboard.', 'success');
+      } catch (err) {
+        showToast('Unable to copy automatically. Use Export .MD or Download .TXT.', 'warning');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function downloadTacticalBrief() {
+      const text = buildBriefText();
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'km_doctrine_ig1_ecoa_brief.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded km_doctrine_ig1_ecoa_brief.txt', 'success');
+    }
+
+    function resetEngine() {
+      appState.currentStep = 1;
+      appState.maxUnlockedStep = 1;
+      appState.rawQuery = '';
+      appState.engineSource = 'SEMANTIC_COMPOSITOR_IG1';
+      appState.semantics = null;
+      appState.gaps = [];
+      appState.prioritizedPirs = [];
+      appState.ecoaResults = [];
+
+      document.getElementById('activeQueryStrip').classList.add('hidden');
+      document.getElementById('step1Warning').classList.add('hidden');
+      renderLiveTokenPreview();
+      jumpToStep(1);
+      showToast('Engine reset. Ready for a new query.', 'success');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLiveTokenPreview();
+      jumpToStep(1);
+    });
+  </script>
+</body>
+</html>
